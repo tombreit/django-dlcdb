@@ -6,6 +6,7 @@
 
 import pytest
 from django.contrib.auth.models import Group, Permission
+from django.test import override_settings
 from django.urls import reverse
 
 from dlcdb.accounts.models import CustomUser
@@ -54,7 +55,8 @@ def test_the_user_page_shows_groups_permissions_and_tenants(client, login, ada):
     assert [str(p) for p in response.context["permissions"]] == ["Person · change"]
     assert [tenant.name for tenant in response.context["tenants"]] == ["Institute"]
     assert "helpdesk" in response.content.decode()
-    assert not response.context["may_manage"]
+    assert not response.context["may_set_password"]
+    assert not response.context["may_deactivate"]
 
 
 def test_deactivating_needs_the_change_permission(client, login, ada):
@@ -162,6 +164,7 @@ def test_a_new_user_needs_an_unused_email_and_the_change_permission_for_groups(c
     assert "groups" not in response.context["form"].fields
 
 
+@override_settings(AUTH_LDAP_SERVER_URI=None)
 def test_setting_a_password_is_journaled_without_it(client, login, ada):
     login("accounts.view_customuser", "accounts.change_customuser")
 
@@ -191,3 +194,19 @@ def test_setting_ones_own_password_keeps_the_session(client, login):
         reverse("accounts:user_set_password", args=[editor.pk]), {"new_password1": PASSWORD, "new_password2": PASSWORD}
     )
     assert client.get(reverse("accounts:users")).status_code == 200
+
+
+@override_settings(AUTH_LDAP_SERVER_URI="ldaps://dc.example.org")
+def test_with_ldap_only_an_account_with_a_password_gets_a_new_one(client, login, ada):
+    login("accounts.view_customuser", "accounts.change_customuser")
+    user_page = reverse("accounts:user_detail", args=[ada.pk])
+    url = reverse("accounts:user_set_password", args=[ada.pk])
+
+    # Ada's account has none: it logs in through LDAP.
+    assert client.get(url).status_code == 403
+    assert url not in client.get(user_page).text
+
+    ada.set_password("local")
+    ada.save()
+    assert client.get(url).status_code == 200
+    assert url in client.get(user_page).text

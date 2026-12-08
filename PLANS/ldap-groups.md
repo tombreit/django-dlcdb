@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # LDAP groups: one way from LDAP into DLCDB
 
-**Status:** batch 3 done (LDAP owns Active); next: batch 4, which needs your answer: is Univention used? Started 2026-12-08. This is a living document.
+**Status:** batch 4 done (LDAP or a password, not both); Univention postponed; next: batch 5, the wrap-up. Started 2026-12-08. This is a living document.
 
 ## The goal
 
@@ -62,7 +62,7 @@ In LDAP, Alice is in `dlcdb` (the gate group), `dlcdb-inventory` and `helpdesk`.
   - Through mechanism 4 she keeps her groups' permissions.
   - Her next login makes her Active again. The user page says so.
 - **An administrator sets a local password for her:** she can log in with either password. With the local one, LDAP isn't asked at all, so there is no gate, no flags and no mirroring. Removing her from LDAP no longer stops that login. The password page says "the user can then log in with either password".
-- **On a Univention server instead of Active Directory:** mirroring probably finds no groups at all (batch 4), which takes her out of `dlcdb` and `dlcdb-inventory` at every login. She can still log in, but has no permissions and sees no devices.
+- **On a Univention server instead of Active Directory:** mirroring probably finds no groups at all (postponed, see below), which takes her out of `dlcdb` and `dlcdb-inventory` at every login. She can still log in, but has no permissions and sees no devices.
 
 ## Where we want to end up: Alice, afterwards
 
@@ -72,8 +72,8 @@ In LDAP, Alice is in `dlcdb` (the gate group), `dlcdb-inventory` and `helpdesk`.
   - `helpdesk` gives her nothing. If it should, it gets mirrored: she then shows as its member and gets its tenant B too.
 - **She leaves the inventory team:** it takes effect at her next login, for permissions and devices together.
 - **Deactivated in DLCDB:** she is logged out at once (batch 2). Her next login activates her again while she is in the LDAP group: LDAP owns Active (batch 3).
-- **Local password:** as decided in batch 5.
-- **Univention:** as with Active Directory (batch 4).
+- **Local password:** the user page offers none to Alice's account (batch 4). One set earlier, or in the Django admin, goes with the next login through LDAP.
+- **Univention:** as with Active Directory, once the postponed work is done.
 
 | An operator's question | Today | Afterwards |
 |---|---|---|
@@ -81,8 +81,8 @@ In LDAP, Alice is in `dlcdb` (the gate group), `dlcdb-inventory` and `helpdesk`.
 | Where do their devices come from? | Their DLCDB groups' tenants | Unchanged |
 | When does an LDAP group change take effect? | Partly at once (mechanism 4), partly at the next login | At the next login |
 | What does *Deactivate* do to an LDAP user? | Nothing they notice until their next login, which re-activates them | Logs them out at once; only LDAP locks them out |
-| Can an LDAP user get around LDAP? | Yes, with a local password | As decided in batch 5 |
-| Does mirroring work on Univention? | Probably not | Yes |
+| Can an LDAP user get around LDAP? | Yes, with a local password | No: an account logs in through LDAP or with a password, not both |
+| Does mirroring work on Univention? | Probably not | Postponed |
 
 ## The batches
 
@@ -124,7 +124,35 @@ In LDAP, Alice is in `dlcdb` (the gate group), `dlcdb-inventory` and `helpdesk`.
 - **Simpler because:** there is one place where an LDAP user's access is granted and withdrawn, the directory, and DLCDB says so where an administrator deactivates someone.
 - **Files:** `dlcdb/settings/base.py`, `dlcdb/accounts/templates/accounts/users/detail.html` (a new msgid, translated by you), `docs/guides/berechtigungen.md`. No NEWS line: nothing changes for the users.
 
-### Batch 4: mirroring on Univention (medium, needs a sample from you)
+### Batch 4: an account logs in through LDAP or with a password, not both (decided: a)
+
+- **Today:** nothing marks an account as LDAP or local.
+  - An account that LDAP created has no usable password. An administrator can give it one on the user page, and the password page says "the user can then log in with either password".
+  - A login with the local password skips LDAP entirely: no gate, no flags, no mirroring.
+  - Taking someone out of LDAP therefore doesn't lock them out of DLCDB.
+- **Decided 2026-12-08: (a).** With LDAP in use, an account is local exactly while it has a password.
+  - A login through LDAP removes a local password (`EmailLDAPBackend.authenticate_ldap_user`). Only a usable one: every `set_unusable_password()` changes the session hash and logs out the user's other sessions.
+  - The user page offers no password for an account without one, and the password page refuses it. The password page's hint says that the first login through LDAP removes the password.
+  - A local emergency account that logs in through LDAP once loses its password.
+  - Not (b), the user page alone: passwords set until now would keep working past LDAP. Not (c): the gap would stay.
+- **Simpler because:** each account is one kind. An LDAP account is offboarded in LDAP, a local one with *Deactivate*.
+- **Files:** `dlcdb/accounts/ldap_backends.py`, `dlcdb/accounts/views_users.py`, the user page, the password page (a changed msgid, translated by you), tests, `docs/guides/berechtigungen.md` › LDAP, a NEWS line.
+
+### Batch 5: wrap-up
+
+- Rewrite `docs/guides/berechtigungen.md` › LDAP around the rule:
+  - the rule first, then the settings;
+  - changes take effect at the next login;
+  - superusers see devices only through a group with tenants. If they should, mirror the superusers' LDAP group by its name and tick its tenants.
+- Move what still holds into `DECISIONS.md`, and replace the pitfall "LDAP sets a mirrored group's members and finds it by name" if it is covered there.
+- Carry what is still postponed (Univention) into `DECISIONS.md` › Open follow-ups.
+- Delete this plan.
+
+## Postponed
+
+### Mirroring on Univention
+
+Postponed 2026-12-08: one client runs Univention, and it is handled later. Batches 1 to 3 didn't change what the group search finds, so that client is where it was. If this is still open at the wrap-up, it moves to `DECISIONS.md` › Open follow-ups.
 
 - **Today:** the group search (`AUTH_LDAP_GROUP_SEARCH`) is `(objectClass=group)` under `AUTH_LDAP_USERS_DN` for both LDAP variants. That fits Active Directory. Univention groups are usually `posixGroup` objects under `cn=groups`, so there the search probably finds nothing.
   - Mirroring then takes the user out of every mirrored group at each login.
@@ -135,35 +163,8 @@ In LDAP, Alice is in `dlcdb` (the gate group), `dlcdb-inventory` and `helpdesk`.
   - A group filter per variant, `(objectClass=posixGroup)` for `openldap`.
   - A group base: possibly a new `AUTH_LDAP_GROUPS_DN` that defaults to `AUTH_LDAP_USERS_DN`, so Active Directory installations stay as they are.
   - A settings test next to `test_the_ldap_variant_picks_the_group_type_and_the_account_name`.
-- **Or simpler still:** if no installation runs Univention, drop the `openldap` variant and `LDAP_VARIANT`, rather than fix them.
-- **Simpler because:** the rule holds on both directories, and operators need no Univention-specific knowledge. Or, with the second choice, there is one directory type less to think about.
-- **Needs from you:** whether Univention is used at all, and if so, the sample.
-
-### Batch 5: an account logs in through LDAP or with a password, not both (harder, needs your decision)
-
-- **Today:** nothing marks an account as LDAP or local.
-  - An account that LDAP created has no usable password. An administrator can give it one on the user page, and the password page says "the user can then log in with either password".
-  - A login with the local password skips LDAP entirely: no gate, no flags, no mirroring.
-  - Taking someone out of LDAP therefore doesn't lock them out of DLCDB.
-- **Option (a):**
-  - An LDAP login removes a local password.
-  - While LDAP is on, the user page offers no password for an account that has none.
-  - An account is then local exactly while it has a password, and an LDAP account stays one.
-  - Pitfalls: only remove a password that is usable, because every `set_unusable_password()` changes the session hash and logs out the user's other sessions. A local emergency account that logs in through LDAP once loses its password.
-- **Option (b):** only the user page part of (a). Passwords set until now keep working.
-- **Option (c):** leave it as it is, and describe it in the docs.
-- **Simpler because (a):** each account is one kind, and offboarding through LDAP is complete.
-- **Files with (a):** `EmailLDAPBackend`, the user page, the password page, tests, docs, a NEWS line.
-- **Needs from you:** (a), (b) or (c).
-
-### Batch 6: wrap-up
-
-- Rewrite `docs/guides/berechtigungen.md` › LDAP around the rule:
-  - the rule first, then the settings;
-  - changes take effect at the next login;
-  - superusers see devices only through a group with tenants. If they should, mirror the superusers' LDAP group by its name and tick its tenants.
-- Move what still holds into `DECISIONS.md`, and replace the pitfall "LDAP sets a mirrored group's members and finds it by name" if it is covered there.
-- Delete this plan.
+- **Simpler because:** the rule holds on both directories, and operators need no Univention-specific knowledge.
+- **Needs from you:** the sample, from the Univention client.
 
 ## Later, outside this plan
 
@@ -176,16 +177,17 @@ Ideas for the same goal that this plan doesn't take on:
 
 - **Permissions only through DLCDB group membership, like tenants:** no `AUTH_LDAP_FIND_GROUP_PERMS` (batch 1). An LDAP change takes effect at the next login. Removals already did, because the old membership kept granting until then. Not the live lookup: it granted permissions without tenants, the user page couldn't show them, it ignored Active, and it queried LDAP on every request.
 - **With LDAP in use, LDAP owns Active** (batch 3): a login activates an account that was deactivated in DLCDB, and DLCDB's *Deactivate* logs an LDAP user out at once (batch 2). Not a deactivation that sticks (dropping `"is_active"` from `AUTH_LDAP_USER_FLAGS_BY_GROUP`): access would then be granted and withdrawn in two places, and a returning user would need reactivating in DLCDB by hand.
+- **With LDAP in use, an account logs in through LDAP or with a password, not both** (batch 4): a login through LDAP removes a local password, and the user page offers none to an account without one. An account with a password is local: LDAP doesn't lock it out, *Deactivate* does. Not the user page alone: passwords set until then would keep working past LDAP.
 
 ## Open questions
 
-- Batch 4: is Univention used? If so, a group sample.
-- Batch 5: local passwords on LDAP accounts, (a), (b) or (c)?
+None at the moment.
 
 ## Pitfalls
 
 - With `AUTH_LDAP_MIRROR_GROUPS` as a list, mirroring removes the user from every listed group that LDAP doesn't return. An empty group search (wrong filter or wrong base) empties them all, and the login still succeeds.
 - A working gate says nothing about the group search: the gate reads a group by its DN, while mirroring searches `AUTH_LDAP_GROUP_SEARCH`.
+- Local passwords are checked first (`AUTHENTICATION_BACKENDS`): a DLCDB password that is also the LDAP password logs in locally every time, so no login through LDAP removes it. The user page shows such an account with *Password: Set*.
 
 ## Progress
 
@@ -193,8 +195,12 @@ Ideas for the same goal that this plan doesn't take on:
 - [x] **1.** Drop `AUTH_LDAP_FIND_GROUP_PERMS`.
 - [x] **2.** Deactivating logs an LDAP user out.
 - [x] **3.** LDAP owns Active (decided).
-- [ ] **4.** Mirroring on Univention (sample, or drop the variant).
-- [ ] **5.** LDAP or password, not both (decision).
-- [ ] **6.** Wrap-up.
+- [x] **4.** LDAP or a password, not both (decided: a).
+- [ ] **5.** Wrap-up.
+- Postponed: mirroring on Univention.
 
 ## Findings on the way
+
+- **The Django admin still sets a password on an LDAP account** (batch 4). A later login through LDAP with another password removes it again. Left as is: the admin is being phased out, and `DECISIONS.md` › Open follow-ups already lists its user form.
+- **LDAP first in `AUTHENTICATION_BACKENDS`** would close the pitfall of a DLCDB password that is also the LDAP password. Its cost: an LDAP round trip before every local login, and a wait for the timeout while LDAP is down, which is when the emergency account is needed. Not done.
+- **The tests read the developer's `.env`:** with `AUTH_LDAP=true` there, they run with LDAP on, elsewhere with it off. A test that depends on it pins `AUTH_LDAP_SERVER_URI` with `override_settings` (batch 4).

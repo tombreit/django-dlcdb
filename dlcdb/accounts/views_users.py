@@ -63,6 +63,7 @@ def detail(request, pk):
     user = get_object_or_404(CustomUser, pk=pk)
     # A superuser may do everything, a deactivated user nothing: the page says so instead.
     names = user.get_all_permissions() if user.is_active and not user.is_superuser else set()
+    may_manage = _may_manage(request.user, user)
     return TemplateResponse(
         request,
         "accounts/users/detail.html",
@@ -72,7 +73,8 @@ def detail(request, pk):
             "permissions": [p for p in own_permissions() if permission_name(p.permission) in names],
             "tenants": get_user_tenants(user),
             "ldap": bool(getattr(settings, "AUTH_LDAP_SERVER_URI", None)),
-            "may_manage": _may_manage(request.user, user),
+            "may_set_password": may_manage and not _is_ldap_account(user),
+            "may_deactivate": may_manage and user != request.user,
             "next_url": get_redirect_url(request) or reverse("accounts:users"),
         },
     )
@@ -144,6 +146,8 @@ def set_password(request, pk):
     user = get_object_or_404(CustomUser, pk=pk)
     if not _may_manage(request.user, user):
         raise PermissionDenied(_("Only a superuser can set a superuser's password."))
+    if _is_ldap_account(user):
+        raise PermissionDenied(_("An LDAP account gets no password: it logs in through LDAP."))
     user_url = reverse("accounts:user_detail", args=[user.pk])
 
     form = SetPasswordForm(user, request.POST or None)
@@ -174,3 +178,11 @@ def _may_manage(editor, user):
     superuser, so no one locks out or takes over the operators.
     """
     return editor.has_perm("accounts.change_customuser") and (editor.is_superuser or not user.is_superuser)
+
+
+def _is_ldap_account(user):
+    """
+    With LDAP, an account without a password logs in through LDAP. It gets none:
+    a password would let it in past LDAP (EmailLDAPBackend removes one at an LDAP login).
+    """
+    return bool(getattr(settings, "AUTH_LDAP_SERVER_URI", None)) and not user.has_usable_password()

@@ -4,7 +4,7 @@
 
 """
 Which Django user an LDAP login gets, whether the email or the account name was typed
-in, and whether its session still gets it.
+in, what it does to a local password, and whether its session still gets it.
 """
 
 from types import SimpleNamespace
@@ -44,6 +44,28 @@ def test_a_new_ldap_user_is_built_with_the_entrys_email():
 def test_an_entry_without_mail_fails_the_login():
     with pytest.raises(_LDAPUser.AuthenticationFailed):
         EmailLDAPBackend().get_or_build_user("alovelace", _entry())
+
+
+@pytest.mark.django_db
+def test_a_login_through_ldap_removes_a_local_password():
+    ada = CustomUser.objects.create_user(email="ada@example.com", username="ada", password="local")
+
+    assert EmailLDAPBackend().authenticate_ldap_user(SimpleNamespace(authenticate=lambda password: ada), "ldap") == ada
+
+    ada.refresh_from_db()
+    assert not ada.has_usable_password()
+
+
+@pytest.mark.django_db
+def test_a_login_through_ldap_keeps_the_other_sessions_of_an_account_without_a_password():
+    # Each set_unusable_password() changes the session hash, which ends the user's other sessions.
+    ada = CustomUser.objects.create_user(email="ada@example.com", username="ada")
+    session_hash = ada.get_session_auth_hash()
+
+    EmailLDAPBackend().authenticate_ldap_user(SimpleNamespace(authenticate=lambda password: ada), "ldap")
+
+    ada.refresh_from_db()
+    assert ada.get_session_auth_hash() == session_hash
 
 
 @pytest.mark.django_db

@@ -27,6 +27,16 @@ class EmailLDAPBackend(LDAPBackend):
             raise ldap_user.AuthenticationFailed("the LDAP entry has no mail attribute")
         return super().get_or_build_user(mail[0], ldap_user)
 
+    def authenticate_ldap_user(self, ldap_user, password):
+        # An account logs in through LDAP or with a password, not both: a password would
+        # let it in past LDAP. Only a usable one is removed, because each removal changes
+        # the session hash and so ends the user's other sessions.
+        user = super().authenticate_ldap_user(ldap_user, password)
+        if user is not None and user.has_usable_password():
+            user.set_unusable_password()
+            user.save(update_fields=["password"])
+        return user
+
     def get_user(self, user_id):
         # Like ModelBackend: a deactivated user's session ends with their next request.
         user = super().get_user(user_id)
