@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 """
-Groups in the frontend: what their members may do, which tenants' devices they
-see, and who they are. A new group has the same page, without a group.
+Groups in the frontend: what their members may do and who they are; which
+tenants' devices they see is listed here and set in the tenant matrix. A new
+group has the same page, without a group.
 """
 
 from django.contrib import messages
@@ -51,7 +52,7 @@ def index(request):
 
 @htmx_permission_required("accounts.view_group")
 def detail(request, pk):
-    """One group: its permissions among DLCDB's own, its members and its tenants. Saving needs ``change_group``."""
+    """One group: its permissions among DLCDB's own, its members, its tenants (read-only). Saving needs ``change_group``."""
     group = get_object_or_404(Group, pk=pk)
     can_change = request.user.has_perm("accounts.change_group")
     if request.method == "POST" and not can_change:
@@ -80,7 +81,6 @@ def _group_page(request, group, *, can_change):
     if not can_change:
         disable_fields(form)
 
-    tenants_field = form.fields.get("tenants")
     return TemplateResponse(
         request,
         "accounts/groups/detail.html",
@@ -93,9 +93,6 @@ def _group_page(request, group, *, can_change):
             "permissions": own,
             "checked": {p.pk for p in form.checked("permissions")},
             "other_permissions": [] if new else _other_permissions(group, own),
-            # With the permission to tick them: every tenant; otherwise the group's, read-only.
-            "all_tenants": tenants_field.queryset if tenants_field else None,
-            "checked_tenants": {tenant.pk for tenant in form.checked("tenants")} if tenants_field else set(),
             "group_tenants": [] if new else group.tenant_set.order_by("name"),
             # Each button ticks its profile's permissions (accounts/js/group-profiles.js).
             "profiles": [
@@ -158,9 +155,8 @@ def _journal(form, *, event, user):
         changes += _added_and_removed(
             "Permissions", form.initial["permissions"], form.cleaned_data["permissions"], labels.get
         )
-        for name in ("members", "tenants"):
-            if name in form.fields and not form.fields[name].disabled:
-                changes += _added_and_removed(name.capitalize(), form.initial[name], form.cleaned_data[name], str)
+        if "members" in form.fields and not form.fields["members"].disabled:
+            changes += _added_and_removed("Members", form.initial["members"], form.cleaned_data["members"], str)
     if changes or event == "created":
         JournalEntry.objects.log(
             source="accounts.groups",

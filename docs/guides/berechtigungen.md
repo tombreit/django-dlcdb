@@ -30,7 +30,7 @@ Die Einrichtung Schritt für Schritt beschreibt [Erste Schritte](erste_schritte.
 
 ## Gruppen und Berechtigungen
 
-Berechtigungen werden **Gruppen** zugewiesen, nicht einzelnen Benutzern: *Einstellungen › Gruppen und Berechtigungen*. Die Seite einer Gruppe listet die Berechtigungen, die die DLCDB prüft, geordnet wie ihre Menüs und jede mit dem Menüpunkt, den sie freischaltet; dort werden auch die Mitglieder und die Mandanten der Gruppe gesetzt. Gruppenprofile, die die DLCDB mitbringt, sind ein Ausgangspunkt: Sie kreuzen ihre Berechtigungen an, auf *Neue Gruppe* wie auf der Seite einer Gruppe.
+Berechtigungen werden **Gruppen** zugewiesen, nicht einzelnen Benutzern: *Einstellungen › Gruppen und Berechtigungen*. Die Seite einer Gruppe listet die Berechtigungen, die die DLCDB prüft, geordnet wie ihre Menüs und jede mit dem Menüpunkt, den sie freischaltet; dort werden auch ihre Mitglieder gesetzt. Welche Mandanten eine Gruppe sieht, wird unter *Einstellungen › Mandanten* angekreuzt; die Seite der Gruppe listet sie nur. Gruppenprofile, die die DLCDB mitbringt, sind ein Ausgangspunkt: Sie kreuzen ihre Berechtigungen an, auf *Neue Gruppe* wie auf der Seite einer Gruppe.
 
 ### LDAP
 
@@ -45,9 +45,9 @@ Die Einstellungen im Einzelnen:
 
 - **Benutzername** ist der Kontoname aus LDAP: `sAMAccountName` im Active Directory, `uid` bei OpenLDAP (Univention). Angemeldet wird mit ihm oder mit der E-Mail-Adresse (`mail`).
 - **Anmelden** darf, wer Mitglied von `AUTH_LDAP_REQUIRE_GROUP`, `AUTH_LDAP_GROUP_STAFF` oder `AUTH_LDAP_GROUP_SUPERUSERS` ist.
-- **Gruppen:** Es zählen nur die in `AUTH_LDAP_MIRROR_GROUPS` genannten LDAP-Gruppen. Sie werden als DLCDB-Gruppen gespiegelt: Ihre Mitglieder setzt LDAP bei jedem Login, auf der Seite der Gruppe sind Name und Mitglieder nur lesbar. Jede andere LDAP-Gruppe gibt nichts, auch wenn eine DLCDB-Gruppe gleich heißt. Eine gespiegelte Gruppe entsteht beim ersten Login eines Mitglieds; soll sie vorher Berechtigungen und Mandanten bekommen, unter *Neue Gruppe* eine Gruppe mit exakt dem LDAP-Namen anlegen.
+- **Gruppen:** Es zählen nur die in `AUTH_LDAP_MIRROR_GROUPS` genannten LDAP-Gruppen. Sie werden als DLCDB-Gruppen gespiegelt: Ihre Mitglieder setzt LDAP bei jedem Login, auf der Seite der Gruppe sind Name und Mitglieder nur lesbar. Jede andere LDAP-Gruppe gibt nichts, auch wenn eine DLCDB-Gruppe gleich heißt. Eine gespiegelte Gruppe entsteht beim ersten Login eines Mitglieds; soll sie vorher Berechtigungen und Mandanten bekommen, unter *Neue Gruppe* eine Gruppe mit exakt dem LDAP-Namen anlegen und unter *Einstellungen › Mandanten* ihre Mandanten ankreuzen.
 - **Flags:** Mitglieder von `AUTH_LDAP_GROUP_STAFF` erhalten das Staff-Flag, Mitglieder von `AUTH_LDAP_GROUP_SUPERUSERS` Staff- und Superuser-Flag. Alle Flags, auch *Aktiv*, werden bei jedem Login neu aus LDAP gesetzt: Ein deaktivierter Benutzer ist nach dem nächsten Login wieder aktiv, solange er in der LDAP-Gruppe ist. *Deaktivieren* in der DLCDB meldet ihn nur sofort ab; aussperren lässt er sich nur in LDAP.
-- **Superuser** haben alle Berechtigungen, sehen Geräte aber auch mit LDAP nur über ihre Gruppen. Sollen sie Geräte sehen, die LDAP-Gruppe der Superuser mit ihrem Namen (dem `cn`, nicht dem DN) in `AUTH_LDAP_MIRROR_GROUPS` aufnehmen und der gespiegelten Gruppe die Mandanten ankreuzen.
+- **Superuser** haben alle Berechtigungen, sehen Geräte aber auch mit LDAP nur über ihre Gruppen. Sollen sie Geräte sehen, die LDAP-Gruppe der Superuser mit ihrem Namen (dem `cn`, nicht dem DN) in `AUTH_LDAP_MIRROR_GROUPS` aufnehmen und unter *Einstellungen › Mandanten* die Mandanten der gespiegelten Gruppe ankreuzen.
 - **Passwort:** Ein Konto meldet sich über LDAP an oder mit einem Passwort der DLCDB, nicht mit beidem. Der erste Login über LDAP entfernt ein Passwort der DLCDB, und ein Konto ohne Passwort bekommt auf seiner Seite keins. Ein Konto mit Passwort, etwa ein Notzugang, meldet sich an LDAP vorbei an: Aussperren lässt es sich nur mit *Deaktivieren* in der DLCDB. Das gilt auch, wenn sein Passwort zugleich das LDAP-Passwort ist, denn die DLCDB prüft ihre eigenen Passwörter zuerst.
 
 ## Statuswechsel
@@ -60,7 +60,7 @@ Eine Berechtigung schaltet nicht nur den Eintrag auf der Geräteseite frei, sond
 
 Ein *Mandant* (im Code *Tenant*) ist eine organisatorische Einheit, die nur ihre eigenen Geräte verwaltet. Der Mandant hängt am **Gerät**; Records, Ausleihen und Lizenzen erben ihn über ihr Gerät, Dateien (QR-Codes, Anhänge, Import-Dateien) über ihr Objekt.
 
-Welche Mandanten ein Benutzer sieht, ergibt sich aus seinen **Gruppen**: Ein Mandant gibt den Mitgliedern der ihm zugeordneten Gruppen Zugriff auf seine Geräte (*Einstellungen › Mandanten* oder die Seite der Gruppe).
+Welche Mandanten ein Benutzer sieht, ergibt sich aus seinen **Gruppen**: Ein Mandant gibt den Mitgliedern der ihm zugeordneten Gruppen Zugriff auf seine Geräte (*Einstellungen › Mandanten*).
 
 - Ein Mandant → der Benutzer sieht nur dessen Geräte.
 - Mehrere Mandanten → er sieht die Geräte **aller** dieser Mandanten.
@@ -113,11 +113,15 @@ Gespiegelt heißt: in `AUTH_LDAP_MIRROR_GROUPS` genannt.
    - `IT`
    - `Bibliothek`
 4. Bob, Carla und Erik melden sich einmal an. Dabei legt die DLCDB die gespiegelten Gruppen an, mit ihren Mitgliedern, noch ohne Berechtigungen und Mandanten.
-5. *Einstellungen › Gruppen und Berechtigungen*, die Seite jeder Gruppe:
-   - `dlcdb-it`: Gruppenprofil *Tägliche Arbeit*; Mandanten *IT* und *Bibliothek*.
-   - `dlcdb-bibliothek`: Gruppenprofil *Tägliche Arbeit*; Mandant *Bibliothek*.
-   - `dlcdb-procurement`: kein Gruppenprofil, nur *Record: Lizenz*: ansehen, hinzufügen, ändern; Mandanten *IT* und *Bibliothek*.
-6. Prüfen, nicht als Superuser: Erik lädt die Seite neu. Das Menü bietet *Lizenzen* mit den Lizenzen beider Mandanten, aber keine *Geräte*; nur die Kacheln der Startseite zählen auch Geräte.
+5. Berechtigungen, *Einstellungen › Gruppen und Berechtigungen*, die Seite jeder Gruppe:
+   - `dlcdb-it`: Gruppenprofil *Tägliche Arbeit*
+   - `dlcdb-bibliothek`: Gruppenprofil *Tägliche Arbeit*
+   - `dlcdb-procurement`: kein Gruppenprofil, nur *Record: Lizenz*: ansehen, hinzufügen, ändern
+6. Mandanten, *Einstellungen › Mandanten*, ankreuzen:
+   - `dlcdb-it`: *IT* und *Bibliothek*
+   - `dlcdb-bibliothek`: *Bibliothek*
+   - `dlcdb-procurement`: *IT* und *Bibliothek*
+7. Prüfen, nicht als Superuser: Erik lädt die Seite neu. Das Menü bietet *Lizenzen* mit den Lizenzen beider Mandanten, aber keine *Geräte*; nur die Kacheln der Startseite zählen auch Geräte.
 
 **Im Alltag**
 

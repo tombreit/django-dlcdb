@@ -86,7 +86,7 @@ def add(request):
         tenant = form.save(commit=False)
         tenant.stamp_user(request.user)
         tenant.save()
-        # The page that opened this one (a group's form, say) comes as ?next=: return there.
+        # The page that opened this one comes as ?next=: return there.
         if redirect_to := get_redirect_url(request):
             messages.success(request, linked_message(_("Tenant “{tenant}” was created."), tenant=tenant))
             return redirect(redirect_to)

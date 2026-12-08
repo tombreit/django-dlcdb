@@ -54,8 +54,8 @@ class TenantAdmin(SimpleHistoryAdmin):
     list_display = ("name", "group_names", "contact_email")
     search_fields = ("name",)
     ordering = ("name",)
-    filter_horizontal = ("groups",)
-    readonly_fields = ("created_at", "modified_at", "user", "username")
+    # Which group sees the tenant is set in the tenant matrix only (tenants.views.index).
+    readonly_fields = ("groups", "created_at", "modified_at", "user", "username")
     actions = ["assign_without_tenant"]
 
     def get_queryset(self, request):

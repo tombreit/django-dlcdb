@@ -19,8 +19,6 @@ NEW_GROUP_ADMIN = (
     "accounts.add_group",
     "accounts.view_customuser",
     "accounts.change_customuser",
-    "tenants.change_tenant",
-    "tenants.add_tenant",
 )
 
 
@@ -176,23 +174,18 @@ def test_no_one_locks_themselves_out(client, login, helpdesk, leave):
     assert helpdesk.user_set.contains(editor)
 
 
-def test_saving_ticks_and_unticks_tenants(client, login, helpdesk):
-    editor = login(*GROUP_ADMIN, "tenants.change_tenant")
-    institute = Tenant.objects.get(name="Institute")
+def test_the_group_page_leaves_the_tenants_to_the_tenant_matrix(client, login, helpdesk):
+    editor = login(*GROUP_ADMIN, "tenants.view_tenant", "tenants.change_tenant")
     library = Tenant.objects.create(name="Library")
+    url = reverse("accounts:group_detail", args=[helpdesk.pk])
 
-    client.post(
-        reverse("accounts:group_detail", args=[helpdesk.pk]),
-        {"name": "helpdesk", "members": [editor.pk], "tenants": [library.pk]},
-    )
+    content = client.get(url).content.decode()
+    assert 'name="tenants"' not in content
+    assert f'href="{reverse("tenants:index")}" data-related-link' in content
 
-    assert list(helpdesk.tenant_set.all()) == [library]
-    # Like a tick in the tenant matrix: stamped, into each tenant's history.
-    assert institute.history.latest().history_user == editor
-    assert library.history.latest().history_user == editor
-    body = JournalEntry.objects.get(source="accounts.groups").body
-    assert "Tenants added: Library" in body
-    assert "Tenants removed: Institute" in body
+    client.post(url, {"name": "helpdesk", "members": [editor.pk], "tenants": [library.pk]})
+
+    assert [tenant.name for tenant in helpdesk.tenant_set.all()] == ["Institute"]
 
 
 def test_the_settings_page_links_the_groups_without_the_staff_flag(client, login):
@@ -206,21 +199,17 @@ def test_a_new_group_is_the_group_page_without_a_group(client, login):
 
     response = client.get(url)
 
-    assert set(response.context["form"].fields) == {"name", "permissions", "members", "tenants"}
+    assert set(response.context["form"].fields) == {"name", "permissions", "members"}
     content = response.content.decode()
     assert response.context["submit_label"] == "Create group"
     # Each profile's button carries its permissions, for accounts/js/group-profiles.js to tick.
     daily_work = {str(profile.label): pks for profile, pks in response.context["profiles"]}["Daily work"]
     assert _permission("core.view_device").pk in daily_work
     assert f'data-profile-permissions="{",".join(map(str, daily_work))}"' in content
-    # Adding a tenant leaves the form and returns; related-links.js asks first.
-    assert f'href="{reverse("tenants:add")}?next={url}"' in content
-    assert "data-related-link" in content
 
 
-def test_a_new_group_saves_permissions_members_and_tenants(client, login):
+def test_a_new_group_saves_permissions_and_members(client, login):
     editor = login(*NEW_GROUP_ADMIN)
-    library = Tenant.objects.create(name="Library")
 
     response = client.post(
         reverse("accounts:group_add"),
@@ -228,7 +217,6 @@ def test_a_new_group_saves_permissions_members_and_tenants(client, login):
             "name": "librarians",
             "permissions": [_permission("core.change_room").pk],
             "members": [editor.pk],
-            "tenants": [library.pk],
         },
     )
 
@@ -236,16 +224,12 @@ def test_a_new_group_saves_permissions_members_and_tenants(client, login):
     assert response.url == reverse("accounts:groups")
     assert _names(group) == {"core.change_room", "core.view_room"}
     assert list(group.user_set.all()) == [editor]
-    assert list(group.tenant_set.all()) == [library]
-    assert library.history.latest().history_user == editor
     entry = JournalEntry.objects.get(source="accounts.groups", event="created")
     assert entry.summary == "Group librarians created"
-    assert entry.body == (
-        "Permissions added: Room · change, Room · view\nMembers added: editor@example.com\nTenants added: Library"
-    )
+    assert entry.body == "Permissions added: Room · change, Room · view\nMembers added: editor@example.com"
 
 
-def test_a_new_group_offers_members_and_tenants_only_to_who_may_set_them(client, login):
+def test_a_new_group_offers_members_only_to_who_may_set_them(client, login):
     login("accounts.add_group", "accounts.view_customuser")
     form = client.get(reverse("accounts:group_add")).context["form"]
     assert set(form.fields) == {"name", "permissions"}

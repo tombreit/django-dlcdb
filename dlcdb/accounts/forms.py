@@ -9,7 +9,6 @@ from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
-from dlcdb.tenants.models import Tenant
 from dlcdb.theme.forms import add_bootstrap_classes
 from dlcdb.theme.widgets import FilteredSelectMultipleWidget
 
@@ -45,21 +44,19 @@ def _members_field():
 
 class GroupForm(forms.ModelForm):
     """
-    A group's name, its permissions among DLCDB's own, its active members and its
-    tenants; a new group's too (``instance=Group()``). What the form doesn't show
-    stays as it is: the permissions no page of DLCDB checks, and deactivated
-    members.
+    A group's name, its permissions among DLCDB's own and its active members; a
+    new group's too (``instance=Group()``). What the form doesn't show stays as
+    it is: the permissions no page of DLCDB checks, and deactivated members. Its
+    tenants are set in the tenant matrix only (``tenants.views.index``).
 
     ``own`` is ``permissions.own_permissions()``, ``editor`` the user saving.
     Members need ``accounts.view_customuser`` to be shown and
-    ``accounts.change_customuser`` to be changed; tenants need
-    ``tenants.change_tenant``. LDAP sets a mirrored group's members and matches
-    it by name: both are read-only.
+    ``accounts.change_customuser`` to be changed. LDAP sets a mirrored group's
+    members and matches it by name: both are read-only.
     """
 
     permissions = forms.ModelMultipleChoiceField(queryset=Permission.objects.none(), required=False)
     members = _members_field()
-    tenants = forms.ModelMultipleChoiceField(queryset=Tenant.objects.order_by("name"), required=False)
 
     class Meta:
         model = Group
@@ -94,11 +91,6 @@ class GroupForm(forms.ModelForm):
         else:
             self.initial["members"] = list(self.instance.user_set.filter(is_active=True)) if saved else []
             self.fields["members"].disabled = ldap or not may_change_members
-
-        if not editor.has_perm("tenants.change_tenant"):
-            del self.fields["tenants"]
-        else:
-            self.initial["tenants"] = list(self.instance.tenant_set.all()) if saved else []
         add_bootstrap_classes(self)
 
     def clean(self):
@@ -130,11 +122,6 @@ class GroupForm(forms.ModelForm):
         if "members" in self.fields and not self.fields["members"].disabled:
             deactivated = list(group.user_set.filter(is_active=False))
             group.user_set.set([*deactivated, *self.cleaned_data["members"]])
-        if "tenants" in self.fields and not self.fields["tenants"].disabled:
-            # Saved like ticks in the tenant matrix: stamped, into each tenant's history.
-            ticked = set(self.cleaned_data["tenants"])
-            for tenant in ticked.symmetric_difference(self.initial["tenants"]):
-                tenant.set_visible_to(group, tenant in ticked, user=self.editor)
         return group
 
     def _editor_keeps_change_group(self, permissions, members):
