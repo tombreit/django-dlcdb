@@ -25,6 +25,8 @@ LDAP_ENV = {
     "AUTH_LDAP_BIND_DN": "cn=bind,dc=example,dc=org",
     "AUTH_LDAP_BIND_PASSWORD": "secret",
     "AUTH_LDAP_USERS_DN": "cn=Users,dc=example,dc=org",
+    "AUTH_LDAP_GROUPS_DN": "cn=groups,dc=example,dc=org",
+    "AUTH_LDAP_GROUP_FILTER": "(objectClass=posixGroup)",
     "AUTH_LDAP_MIRROR_GROUPS": "group1,group2",
     "AUTH_LDAP_REQUIRE_GROUP": "cn=dlcdb,dc=example,dc=org",
     "AUTH_LDAP_GROUP_SUPERUSERS": "cn=dlcdb-admin,dc=example,dc=org",
@@ -36,11 +38,13 @@ SCRIPT = """
 import json
 from dlcdb.settings import base
 search = getattr(base, "AUTH_LDAP_USER_SEARCH", None)
+groups = getattr(base, "AUTH_LDAP_GROUP_SEARCH", None)
 print(json.dumps({
     "backends": base.AUTHENTICATION_BACKENDS,
     "server_uri": getattr(base, "AUTH_LDAP_SERVER_URI", None),
     "group_type": type(getattr(base, "AUTH_LDAP_GROUP_TYPE", None)).__name__,
     "user_search": [search.base_dn, search.filterstr] if search else None,
+    "group_search": [groups.base_dn, groups.filterstr] if groups else None,
     "username_attr": getattr(base, "AUTH_LDAP_USER_ATTR_MAP", {}).get("username"),
     "flags": sorted(getattr(base, "AUTH_LDAP_USER_FLAGS_BY_GROUP", {})),
 }))
@@ -73,6 +77,7 @@ def test_ldap_adds_its_backend_after_the_local_login():
     ]
     assert loaded["server_uri"] == "ldaps://dc.example.org"
     assert loaded["user_search"] == ["cn=Users,dc=example,dc=org", "(|(mail=%(user)s)(sAMAccountName=%(user)s))"]
+    assert loaded["group_search"] == ["cn=groups,dc=example,dc=org", "(objectClass=posixGroup)"]
     assert loaded["username_attr"] == "sAMAccountName"
     assert loaded["flags"] == ["is_active", "is_staff", "is_superuser"]
 

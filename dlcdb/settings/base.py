@@ -590,7 +590,10 @@ if env("AUTH_LDAP"):
     AUTH_LDAP_USER_SEARCH = LDAPSearch(
         env.str("AUTH_LDAP_USERS_DN"), ldap.SCOPE_SUBTREE, f"(|(mail=%(user)s)({account_name}=%(user)s))"
     )
-    AUTH_LDAP_GROUP_SEARCH = LDAPSearch(env.str("AUTH_LDAP_USERS_DN"), ldap.SCOPE_SUBTREE, "(objectClass=group)")
+    # Mirroring searches the groups here, as the directory keeps them (examples in the env template).
+    AUTH_LDAP_GROUP_SEARCH = LDAPSearch(
+        env.str("AUTH_LDAP_GROUPS_DN"), ldap.SCOPE_SUBTREE, env.str("AUTH_LDAP_GROUP_FILTER")
+    )
 
     AUTH_LDAP_USER_ATTR_MAP = {
         "first_name": "givenName",

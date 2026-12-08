@@ -8,6 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 
 *Latest news top*
 
+* LDAP: two new required `.env` variables say where the groups to mirror are, `AUTH_LDAP_GROUPS_DN` and `AUTH_LDAP_GROUP_FILTER`. Active Directory: the users DN and `(objectClass=group)`, as before; Univention: `cn=groups,…` and `(objectClass=posixGroup)`, which makes mirroring work there
 * LDAP: an account logs in through LDAP or with a DLCDB password, not both: its first login through LDAP removes the DLCDB password, and the user page sets none for an account without one
 * Login with the email address or the username, also with LDAP (Active Directory: `sAMAccountName`, Univention: `uid`); usernames no longer follow the email
 * QR codes are drawn when a page shows them, no longer stored: delete `data/media/qrcode/` on every instance; `generate_qrcodes` is gone. The room page links the room's QR code printout, and the inventory scanner ignores foreign QR codes instead of raising an alert

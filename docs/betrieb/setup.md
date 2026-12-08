@@ -262,6 +262,14 @@ to match your directory: `msad` (default) for Microsoft Active Directory, or
 `openldap` for OpenLDAP-based directories (e.g. Univention Corporate Server).
 This selects the appropriate group type (`ActiveDirectoryGroupType` vs.
 `PosixGroupType`).
+
+`AUTH_LDAP_GROUPS_DN` and `AUTH_LDAP_GROUP_FILTER` say where the groups to
+mirror are: for Active Directory usually the users DN and
+`(objectClass=group)`, for Univention `cn=groups,<LDAP base>` and
+`(objectClass=posixGroup)`. On a Univention server that runs Samba AD, ports
+389/636 belong to Samba, which answers like Active Directory; Univention's
+OpenLDAP listens on 7389/7636, the ports Univention recommends for
+integrations (with `LDAP_VARIANT=openldap`).
 :::
 
 **Run this project**
