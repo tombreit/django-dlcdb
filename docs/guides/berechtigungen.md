@@ -80,6 +80,51 @@ Die Aktion braucht das Staff-Flag und das Recht, Mandanten sowie Geräte bzw. Im
 
 Reichen die Angaben auf der Bestätigungsseite nicht, alle Geräte einem **Zwischen-Mandanten** *Unassigned* (der IT-Gruppe zugeordnet) zuweisen und dann auf ihren Detailseiten dem richtigen Mandanten zuordnen. Den leeren Zwischen-Mandanten danach löschen.
 
+## Beispiel: zwei Mandanten mit LDAP
+
+Die IT verwaltet alle Geräte, die Bibliothek ihre Leihgeräte, der Einkauf die Lizenzen beider.
+
+| LDAP-Gruppe | Mitglieder | in der DLCDB |
+|---|---|---|
+| `dlcdb` | alle, die sich anmelden dürfen | nur die Anmeldung (`AUTH_LDAP_REQUIRE_GROUP`) |
+| `dlcdb-superuser` | Betrieb | Superuser (`AUTH_LDAP_GROUP_SUPERUSERS`, `AUTH_LDAP_GROUP_STAFF`); Geräte nur über eine weitere Gruppe |
+| `dlcdb-it` | IT | gespiegelt: *Tägliche Arbeit*, Mandanten *IT* und *Bibliothek* |
+| `dlcdb-bibliothek` | Bibliothek | gespiegelt: *Tägliche Arbeit*, Mandant *Bibliothek* |
+| `dlcdb-procurement` | Einkauf | gespiegelt: nur Lizenzen, Mandanten *IT* und *Bibliothek* |
+
+Gespiegelt heißt: in `AUTH_LDAP_MIRROR_GROUPS` genannt.
+
+**In LDAP**
+
+1. Gruppen anlegen:
+   - `dlcdb`
+   - `dlcdb-superuser`
+   - `dlcdb-it`
+   - `dlcdb-bibliothek`
+   - `dlcdb-procurement`
+2. Personen **direkt** aufnehmen (verschachtelte Gruppen zählen nicht), z.B.:
+   - Bob, IT: `dlcdb`, `dlcdb-it`
+   - Carla, Bibliothek: `dlcdb`, `dlcdb-bibliothek`
+   - Erik, Einkauf: `dlcdb`, `dlcdb-procurement`
+
+**In der DLCDB**, als Superuser aus der Installation:
+
+3. Mandanten anlegen, *Einstellungen › Mandanten › Mandant hinzufügen*:
+   - `IT`
+   - `Bibliothek`
+4. Bob, Carla und Erik melden sich einmal an. Dabei legt die DLCDB die gespiegelten Gruppen an, mit ihren Mitgliedern, noch ohne Berechtigungen und Mandanten.
+5. *Einstellungen › Gruppen und Berechtigungen*, die Seite jeder Gruppe:
+   - `dlcdb-it`: Gruppenprofil *Tägliche Arbeit*; Mandanten *IT* und *Bibliothek*.
+   - `dlcdb-bibliothek`: Gruppenprofil *Tägliche Arbeit*; Mandant *Bibliothek*.
+   - `dlcdb-procurement`: kein Gruppenprofil, nur *Record: Lizenz*: ansehen, hinzufügen, ändern; Mandanten *IT* und *Bibliothek*.
+6. Prüfen, nicht als Superuser: Erik lädt die Seite neu. Das Menü bietet *Lizenzen* mit den Lizenzen beider Mandanten, aber keine *Geräte*; nur die Kacheln der Startseite zählen auch Geräte.
+
+**Im Alltag**
+
+- Neue Person: in LDAP in `dlcdb` und eine Gruppe aufnehmen; das Konto entsteht beim ersten Login.
+- Wechsel: in LDAP die Gruppe tauschen; das wirkt beim nächsten Login.
+- Ausscheiden: in LDAP aus `dlcdb` nehmen und in der DLCDB *Deaktivieren*, das meldet sofort ab.
+
 ## Django-Admin
 
 Die tägliche Arbeit läuft im Frontend. Der Django-Admin (*Einstellungen › Mehr › Staff-Bereich (Django-Admin)*) ist nur mit Staff-Flag erreichbar, und auch dort gelten die Gruppen-Berechtigungen. Gebraucht wird er noch für:
