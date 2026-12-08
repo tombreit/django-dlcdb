@@ -564,6 +564,9 @@ if env("AUTH_LDAP"):
     AUTH_LDAP_SERVER_URI = env.str("AUTH_LDAP_SERVER_URI")
     AUTH_LDAP_BIND_DN = env.str("AUTH_LDAP_BIND_DN")
     AUTH_LDAP_BIND_PASSWORD = env.str("AUTH_LDAP_BIND_PASSWORD")
+
+    # LDAP groups count only as these groups, whose members LDAP sets at each login:
+    # permissions and tenants come with the membership (no AUTH_LDAP_FIND_GROUP_PERMS).
     AUTH_LDAP_MIRROR_GROUPS = env.list("AUTH_LDAP_MIRROR_GROUPS")
 
     # Local accounts first, then LDAP.
@@ -580,9 +583,8 @@ if env("AUTH_LDAP"):
     else:
         raise ImproperlyConfigured(f"Unsupported LDAP_VARIANT={LDAP_VARIANT!r}. Expected one of: ['msad', 'openldap']")
 
-    AUTH_LDAP_FIND_GROUP_PERMS = True
+    # The default, stated: each login takes the names, the email and the flags from LDAP.
     AUTH_LDAP_ALWAYS_UPDATE_USER = True
-    AUTH_LDAP_CACHE_TIMEOUT = 0
 
     # Users log in with their email address or their account name.
     AUTH_LDAP_USER_SEARCH = LDAPSearch(
