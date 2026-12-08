@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 18:48+0100\n"
+"POT-Creation-Date: 2026-12-09 00:26+0100\n"
 "PO-Revision-Date: 2026-11-19 22:23+0100\n"
 "Last-Translator: Thomas Breitner <t.breitner@mpicc.de>\n"
 "Language-Team: \n"
@@ -115,23 +115,23 @@ msgstr "Email"
 msgid "Last login"
 msgstr "Letzter Login"
 
-#: dlcdb/accounts/forms.py:41 dlcdb/accounts/forms.py:42
+#: dlcdb/accounts/forms.py:40 dlcdb/accounts/forms.py:41
 #: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:82
 #: dlcdb/accounts/templates/accounts/groups/index.html:31
 msgid "Members"
 msgstr "Mitglieder"
 
-#: dlcdb/accounts/forms.py:42 dlcdb/accounts/navigation.py:11
+#: dlcdb/accounts/forms.py:41 dlcdb/accounts/navigation.py:11
 #: dlcdb/accounts/templates/accounts/users/index.html:6
 #: dlcdb/accounts/templates/accounts/users/index.html:7
 msgid "Users"
 msgstr "Benutzer"
 
-#: dlcdb/accounts/forms.py:84
+#: dlcdb/accounts/forms.py:81
 msgid "LDAP finds this group by its name, so it keeps it."
 msgstr "LDAP findet diese Gruppe über ihren Namen, daher behält sie ihn."
 
-#: dlcdb/accounts/forms.py:87
+#: dlcdb/accounts/forms.py:84
 msgid ""
 "For an LDAP group, its exact name: LDAP then sets its members at their next "
 "login."
@@ -139,7 +139,7 @@ msgstr ""
 "Für eine LDAP-Gruppe ihr exakter Name: LDAP setzt dann ihre Mitglieder bei "
 "deren nächstem Login."
 
-#: dlcdb/accounts/forms.py:114
+#: dlcdb/accounts/forms.py:106
 msgid ""
 "You would lose the permission to change groups. Keep it in this group, or "
 "get it through another group first."
@@ -147,11 +147,11 @@ msgstr ""
 "Sie würden die Berechtigung verlieren, Gruppen zu ändern. Behalten Sie sie "
 "in dieser Gruppe, oder erhalten Sie sie zuerst über eine andere Gruppe."
 
-#: dlcdb/accounts/forms.py:149
+#: dlcdb/accounts/forms.py:136
 msgid "Email or username"
 msgstr "Email oder Benutzername"
 
-#: dlcdb/accounts/forms.py:154
+#: dlcdb/accounts/forms.py:141
 msgid ""
 "Please enter a correct email address or username and password. Note that "
 "both fields may be case-sensitive."
@@ -456,7 +456,7 @@ msgid "Active users only; deactivated members stay members."
 msgstr "Nur aktive Benutzer; deaktivierte Mitglieder bleiben Mitglieder."
 
 #: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:99
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:130
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:126
 #: dlcdb/theme/templates/theme/widgets/tom_select.html:20
 #: dlcdb/theme/templates/theme/widgets/tom_select.html:29
 msgid "Discard your unsaved changes and leave this form?"
@@ -471,7 +471,7 @@ msgstr "Neuer Benutzer"
 
 #: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:110
 #: dlcdb/accounts/templates/accounts/groups/index.html:32
-#: dlcdb/accounts/templates/accounts/users/detail.html:118
+#: dlcdb/accounts/templates/accounts/users/detail.html:120
 #: dlcdb/tenants/apps.py:12 dlcdb/tenants/models.py:59
 #: dlcdb/tenants/navigation.py:11
 #: dlcdb/tenants/templates/tenants/includes/_tenant_badge.html:11
@@ -484,20 +484,24 @@ msgstr "Mandanten"
 msgid "Members see the devices of these tenants."
 msgstr "Mitglieder sehen die Geräte dieser Mandanten."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:124
-msgid "No tenants yet."
-msgstr "Noch keine Mandanten."
-
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:131
-#: dlcdb/tenants/templates/tenants/index.html:23 dlcdb/tenants/views.py:104
-msgid "Add tenant"
-msgstr "Mandant hinzufügen"
-
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:139
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:119
 msgid "Members see no devices through this group."
 msgstr "Mitglieder sehen über diese Gruppe keine Geräte."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:143
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:123
+msgid ""
+"Which group sees which tenant is set in the tenant matrix, under Settings › "
+"Tenants."
+msgstr ""
+"Welche Gruppe welchen Mandanten sieht, wird unter Einstellungen › Mandanten "
+"festgelegt."
+
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:126
+#: dlcdb/theme/context_processors.py:377 dlcdb/theme/context_processors.py:399
+msgid "Assign groups to tenants?"
+msgstr "Gruppen Mandanten zuordnen?"
+
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:129
 #: dlcdb/tenants/templates/tenants/index.html:36
 msgid ""
 "Permissions are not per tenant: what users may do through any of their "
@@ -509,7 +513,7 @@ msgstr ""
 #: dlcdb/accounts/templates/accounts/groups/index.html:6
 #: dlcdb/accounts/templates/accounts/groups/index.html:10
 #: dlcdb/accounts/templates/accounts/users/add.html:54
-#: dlcdb/accounts/templates/accounts/users/detail.html:98
+#: dlcdb/accounts/templates/accounts/users/detail.html:100
 #: dlcdb/accounts/templates/accounts/users/index.html:32
 #: dlcdb/tenants/admin.py:68
 msgid "Groups"
@@ -524,8 +528,9 @@ msgstr ""
 "Mandanten, wessen Geräte sie sehen."
 
 #: dlcdb/accounts/templates/accounts/groups/index.html:31
-#: dlcdb/tenants/templates/tenants/index.html:87
-#: dlcdb/tenants/templates/tenants/index.html:97
+#: dlcdb/tenants/templates/tenants/detail.html:53
+#: dlcdb/tenants/templates/tenants/index.html:88
+#: dlcdb/tenants/templates/tenants/index.html:98
 msgid "Active user accounts; with LDAP as of each user's last login"
 msgstr ""
 "Aktive Benutzerkonten; bei LDAP mit Stand der jeweils letzten Anmeldung"
@@ -631,44 +636,46 @@ msgstr "Noch nichts: Keine Gruppe des Benutzers vergibt eine Berechtigung."
 msgid "Access"
 msgstr "Zugang"
 
-#: dlcdb/accounts/templates/accounts/users/detail.html:75
+#: dlcdb/accounts/templates/accounts/users/detail.html:76
 #: dlcdb/accounts/templates/accounts/users/password.html:6
 #: dlcdb/accounts/templates/accounts/users/password.html:11
 msgid "Set a new password"
 msgstr "Neues Passwort setzen"
 
-#: dlcdb/accounts/templates/accounts/users/detail.html:81
+#: dlcdb/accounts/templates/accounts/users/detail.html:83
 msgid "A deactivated user can no longer log in, but keeps their history."
 msgstr ""
 "Ein deaktivierter Benutzer kann sich nicht mehr anmelden, behält aber seine "
 "Historie."
 
-#: dlcdb/accounts/templates/accounts/users/detail.html:82
+#: dlcdb/accounts/templates/accounts/users/detail.html:84
 #: dlcdb/notifications/templates/notifications/index.html:93
 msgid "Deactivate"
 msgstr "Deaktivieren"
 
-#: dlcdb/accounts/templates/accounts/users/detail.html:84
+#: dlcdb/accounts/templates/accounts/users/detail.html:86
 msgid "Reactivate"
 msgstr "Reaktivieren"
 
-#: dlcdb/accounts/templates/accounts/users/detail.html:88
+#: dlcdb/accounts/templates/accounts/users/detail.html:90
 msgid ""
-"With LDAP, the next login activates the account again while the user is in "
-"the LDAP group: remove them there for good."
+"With LDAP, deactivating only logs the user out: their next login activates "
+"the account again while they are in the LDAP group. Remove them there to "
+"lock them out."
 msgstr ""
-"Mit LDAP aktiviert der nächste Login das Konto wieder, solange der Benutzer "
-"in der LDAP-Gruppe ist: Dauerhaft hilft nur, ihn dort zu entfernen."
+"Mit LDAP meldet Deaktivieren den Benutzer nur ab: Sein nächster Login "
+"aktiviert das Konto wieder, solange er in der LDAP-Gruppe ist. Um ihn "
+"auszusperren, entfernen Sie ihn dort."
 
-#: dlcdb/accounts/templates/accounts/users/detail.html:108
+#: dlcdb/accounts/templates/accounts/users/detail.html:110
 msgid "In no group."
 msgstr "In keiner Gruppe."
 
-#: dlcdb/accounts/templates/accounts/users/detail.html:111
+#: dlcdb/accounts/templates/accounts/users/detail.html:113
 msgid "Members are set on each group's page."
 msgstr "Mitglieder werden auf der Seite der jeweiligen Gruppe gesetzt."
 
-#: dlcdb/accounts/templates/accounts/users/detail.html:125
+#: dlcdb/accounts/templates/accounts/users/detail.html:127
 msgid "None of the user's groups belongs to a tenant: they see no devices."
 msgstr ""
 "Keine Gruppe des Benutzers gehört zu einem Mandanten: Er sieht keine Geräte."
@@ -725,23 +732,23 @@ msgstr "Zurück"
 
 #: dlcdb/accounts/templates/accounts/users/password.html:28
 msgid ""
-"Hand the new password to the user; DLCDB sends no mail. With LDAP, the user "
-"can then log in with either password."
+"Hand the new password to the user; DLCDB sends no mail. With LDAP, their "
+"first login through LDAP removes it."
 msgstr ""
 "Geben Sie das neue Passwort selbst an den Benutzer weiter; die DLCDB "
-"verschickt keine Mail. Mit LDAP kann sich der Benutzer dann mit beiden "
-"Passwörtern anmelden."
+"verschickt keine Mail. Mit LDAP entfernt sein erster Login über LDAP das "
+"Passwort wieder."
 
 #: dlcdb/accounts/templates/accounts/users/password.html:31
 msgid "Set password"
 msgstr "Passwort setzen"
 
-#: dlcdb/accounts/views_groups.py:77
+#: dlcdb/accounts/views_groups.py:78
 #, python-brace-format
 msgid "Group “{group}” was created."
 msgstr "Gruppe “{group}” wurde hinzugefügt."
 
-#: dlcdb/accounts/views_groups.py:77
+#: dlcdb/accounts/views_groups.py:78
 #, python-brace-format
 msgid "Group “{group}” was updated."
 msgstr "Gruppe “{group}” wurde geändert."
@@ -750,13 +757,13 @@ msgstr "Gruppe “{group}” wurde geändert."
 msgid "Create group"
 msgstr "Gruppe hinzufügen"
 
-#: dlcdb/accounts/views_groups.py:126
+#: dlcdb/accounts/views_groups.py:123
 msgid "You cannot delete this group: it is your only way to change groups."
 msgstr ""
 "Sie können diese Gruppe nicht löschen: Nur über sie dürfen Sie Gruppen "
 "ändern."
 
-#: dlcdb/accounts/views_groups.py:133
+#: dlcdb/accounts/views_groups.py:130
 #, python-format
 msgid "Group “%(group)s” was deleted."
 msgstr "Gruppe “%(group)s” wurde gelöscht."
@@ -765,33 +772,37 @@ msgstr "Gruppe “%(group)s” wurde gelöscht."
 msgid "Search email, name..."
 msgstr "Suche Email, Name..."
 
-#: dlcdb/accounts/views_users.py:90
+#: dlcdb/accounts/views_users.py:92
 msgid ""
 "You cannot deactivate your own account, nor a superuser unless you are one."
 msgstr ""
 "Sie können weder Ihr eigenes Konto deaktivieren noch einen Superuser, wenn "
 "Sie selbst keiner sind."
 
-#: dlcdb/accounts/views_users.py:103
+#: dlcdb/accounts/views_users.py:105
 #, python-format
 msgid "User “%(user)s” was reactivated."
 msgstr "Benutzer “%(user)s” wurde reaktiviert."
 
-#: dlcdb/accounts/views_users.py:103
+#: dlcdb/accounts/views_users.py:105
 #, python-format
 msgid "User “%(user)s” was deactivated."
 msgstr "Benutzer “%(user)s” wurde deaktiviert."
 
-#: dlcdb/accounts/views_users.py:130
+#: dlcdb/accounts/views_users.py:132
 #, python-format
 msgid "User “%(user)s” was created."
 msgstr "Benutzer “%(user)s” wurde hinzugefügt."
 
-#: dlcdb/accounts/views_users.py:146
+#: dlcdb/accounts/views_users.py:148
 msgid "Only a superuser can set a superuser's password."
 msgstr "Nur ein Superuser kann das Passwort eines Superusers setzen."
 
-#: dlcdb/accounts/views_users.py:163
+#: dlcdb/accounts/views_users.py:150
+msgid "An LDAP account gets no password: it logs in through LDAP."
+msgstr "Ein LDAP-Konto erhält kein Passwort: Es meldet sich über LDAP an."
+
+#: dlcdb/accounts/views_users.py:167
 #, python-format
 msgid "The password of “%(user)s” was set."
 msgstr "Das Passwort von “%(user)s” wurde gesetzt."
@@ -4983,11 +4994,11 @@ msgstr ""
 msgid "Users who see this tenant"
 msgstr "Benutzer mit Zugriff auf diesen Mandanten"
 
-#: dlcdb/tenants/templates/tenants/detail.html:52
+#: dlcdb/tenants/templates/tenants/detail.html:66
 msgid "A tenant with devices or imports cannot be deleted."
 msgstr "Ein Mandant mit Geräten oder Importen kann nicht gelöscht werden."
 
-#: dlcdb/tenants/templates/tenants/detail.html:58
+#: dlcdb/tenants/templates/tenants/detail.html:72
 #: dlcdb/theme/templates/theme/viewsets/edit.html:45
 msgid "Changes"
 msgstr "Änderungen"
@@ -5009,6 +5020,10 @@ msgid_plural "%(counter)s tenants"
 msgstr[0] "%(counter)s Mandant"
 msgstr[1] "%(counter)s Mandanten"
 
+#: dlcdb/tenants/templates/tenants/index.html:23 dlcdb/tenants/views.py:104
+msgid "Add tenant"
+msgstr "Mandant hinzufügen"
+
 #: dlcdb/tenants/templates/tenants/index.html:30
 msgid ""
 "Users get access to a tenant's devices through their groups: tick a group in "
@@ -5022,8 +5037,8 @@ msgstr ""
 "Haken in jeder Spalte, auch in der jedes neuen Mandanten."
 
 #: dlcdb/tenants/templates/tenants/index.html:31
-msgid "Each tick is saved immediately."
-msgstr "Jeder Haken wird sofort gespeichert."
+msgid "Each tick is saved once confirmed."
+msgstr "Jeder Haken wird nach Bestätigung gespeichert."
 
 #: dlcdb/tenants/templates/tenants/index.html:40
 msgid "What tenants don't restrict"
@@ -5068,20 +5083,33 @@ msgid_plural "%(counter)s users with access"
 msgstr[0] "%(counter)s Benutzer mit Zugriff"
 msgstr[1] "%(counter)s Benutzer mit Zugriff"
 
-#: dlcdb/tenants/templates/tenants/index.html:88
-#: dlcdb/tenants/templates/tenants/index.html:98
+#: dlcdb/tenants/templates/tenants/index.html:89
+#: dlcdb/tenants/templates/tenants/index.html:99
 #, python-format
 msgid "%(counter)s member"
 msgid_plural "%(counter)s members"
 msgstr[0] "%(counter)s Mitglied"
 msgstr[1] "%(counter)s Mitglieder"
 
-#: dlcdb/tenants/templates/tenants/index.html:105
+#: dlcdb/tenants/templates/tenants/index.html:106
 #, python-format
 msgid "Members of %(group)s have access to %(tenant)s"
 msgstr "Mitglieder von %(group)s haben Zugriff auf %(tenant)s"
 
-#: dlcdb/tenants/templates/tenants/index.html:124
+#: dlcdb/tenants/templates/tenants/index.html:110
+#, python-format
+msgid "Make the devices of tenant “%(tenant)s” visible to group “%(group)s”?"
+msgstr ""
+"Die Geräte des Mandanten “%(tenant)s” für die Gruppe “%(group)s” sichtbar "
+"machen?"
+
+#: dlcdb/tenants/templates/tenants/index.html:111
+#, python-format
+msgid "Hide the devices of tenant “%(tenant)s” from group “%(group)s”?"
+msgstr ""
+"Die Geräte des Mandanten “%(tenant)s” vor der Gruppe “%(group)s” verbergen?"
+
+#: dlcdb/tenants/templates/tenants/index.html:127
 msgid "Tenants and groups are needed to decide who sees which devices."
 msgstr ""
 "Mandanten und Gruppen sind nötig, um festzulegen, wer welche Geräte sieht."
@@ -5106,14 +5134,14 @@ msgstr "Mandant hinzufügen"
 msgid "Tenant “{tenant}” was updated."
 msgstr "Mandant “{tenant}” wurde geändert."
 
-#: dlcdb/tenants/views.py:165
+#: dlcdb/tenants/views.py:168
 #, python-format
 msgid "Tenant “%(tenant)s” still has devices or imports and cannot be deleted."
 msgstr ""
 "Mandant “%(tenant)s” hat noch Geräte oder Importe und kann nicht gelöscht "
 "werden."
 
-#: dlcdb/tenants/views.py:168
+#: dlcdb/tenants/views.py:171
 #, python-format
 msgid "Tenant “%(tenant)s” was deleted."
 msgstr "Mandant “%(tenant)s” wurde gelöscht."
@@ -5183,7 +5211,7 @@ msgstr "Mandant hinzufügen?"
 msgid "No groups yet: only superusers have permissions."
 msgstr "Noch keine Gruppen: Nur Superuser haben Berechtigungen."
 
-#: dlcdb/theme/context_processors.py:362
+#: dlcdb/theme/context_processors.py:362 dlcdb/theme/context_processors.py:396
 msgid "Create a group?"
 msgstr "Gruppe anlegen?"
 
@@ -5194,47 +5222,39 @@ msgid_plural "Tenants %(names)s have no group: nobody sees their devices."
 msgstr[0] "Mandant %(names)s hat keine Gruppe: Niemand sieht seine Geräte."
 msgstr[1] "Mandanten %(names)s haben keine Gruppe: Niemand sieht ihre Geräte."
 
-#: dlcdb/theme/context_processors.py:377 dlcdb/theme/context_processors.py:398
-msgid "Assign groups to tenants?"
-msgstr "Gruppen Mandanten zuordnen?"
-
 #: dlcdb/theme/context_processors.py:386
 msgid "None of your groups belongs to a tenant, so you see no devices."
 msgstr ""
 "Keine Ihrer Gruppen gehört zu einem Mandanten, daher sehen Sie keine Geräte."
 
-#: dlcdb/theme/context_processors.py:395
-msgid "Create a group with a tenant?"
-msgstr "Eine Gruppe mit Mandant anlegen?"
-
-#: dlcdb/theme/context_processors.py:412
+#: dlcdb/theme/context_processors.py:413
 msgid "No room configured as 'is_external'!"
 msgstr "Kein Raum als 'is_external' konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:414 dlcdb/theme/context_processors.py:424
+#: dlcdb/theme/context_processors.py:415 dlcdb/theme/context_processors.py:425
 msgid "Configure one?"
 msgstr "Konfigurieren?"
 
-#: dlcdb/theme/context_processors.py:422
+#: dlcdb/theme/context_processors.py:423
 msgid "No room configured as 'is_auto_return_room'!"
 msgstr "Kein \"Auto return\" Raum konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:432
+#: dlcdb/theme/context_processors.py:433
 msgid "No rooms defined yet."
 msgstr "Bisher wurden keine Räume  eingegeben."
 
-#: dlcdb/theme/context_processors.py:434
+#: dlcdb/theme/context_processors.py:435
 msgid "Add some rooms?"
 msgstr "Räume hinzufügen?"
 
-#: dlcdb/theme/context_processors.py:445
+#: dlcdb/theme/context_processors.py:446
 msgid ""
 "No IT department contact email configured under Settings › Organization!"
 msgstr ""
 "Keine Kontakt-Email der IT-Abteilung unter Einstellungen › Organisation "
 "konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:447
+#: dlcdb/theme/context_processors.py:448
 msgid "Configure it?"
 msgstr "Konfigurieren?"
 
@@ -5617,6 +5637,12 @@ msgstr "Auswahl entfernen"
 #: dlcdb/theme/widgets.py:130
 msgid "Remove all"
 msgstr "Alle entfernen"
+
+#~ msgid "No tenants yet."
+#~ msgstr "Noch keine Mandanten."
+
+#~ msgid "Create a group with a tenant?"
+#~ msgstr "Eine Gruppe mit Mandant anlegen?"
 
 #~ msgid "Add device type"
 #~ msgstr "Gerätetyp hinzufügen"
