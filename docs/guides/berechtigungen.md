@@ -34,13 +34,21 @@ Berechtigungen werden **Gruppen** zugewiesen, nicht einzelnen Benutzern: *Einste
 
 ### LDAP
 
-Ist die Anmeldung via LDAP eingeschaltet (`AUTH_LDAP` in der `.env`, siehe [Setup](../betrieb/setup.md)), steuern LDAP-Gruppen Anmeldung, Flags und Gruppen:
+Ist die Anmeldung via LDAP eingeschaltet (`AUTH_LDAP` in der `.env`, siehe [Setup](../betrieb/setup.md)), gilt dieselbe Regel wie ohne LDAP: Die Gruppen eines Kontos bestimmen, was es darf und welche Geräte es sieht. Geteilt wird nur die Pflege:
+
+- **LDAP entscheidet bei jedem Login,** wer sich anmelden darf, die Flags *Aktiv*, *Staff* und *Superuser* und wer Mitglied der gespiegelten Gruppen ist.
+- **Die DLCDB entscheidet,** was eine Gruppe darf und welche Mandanten sie sieht.
+
+Eine Änderung in LDAP wirkt deshalb erst beim nächsten Login, für Berechtigungen und Geräte zugleich. Bis dahin bleibt eine Sitzung, wie sie ist; Sitzungen laufen bis zu zwei Wochen.
+
+Die Einstellungen im Einzelnen:
 
 - **Benutzername** ist der Kontoname aus LDAP: `sAMAccountName` im Active Directory, `uid` bei OpenLDAP (Univention). Angemeldet wird mit ihm oder mit der E-Mail-Adresse (`mail`).
 - **Anmelden** darf, wer Mitglied von `AUTH_LDAP_REQUIRE_GROUP`, `AUTH_LDAP_GROUP_STAFF` oder `AUTH_LDAP_GROUP_SUPERUSERS` ist.
-- **Passwort:** Ein Konto meldet sich über LDAP an oder mit einem Passwort der DLCDB, nicht mit beidem. Der erste Login über LDAP entfernt ein Passwort der DLCDB, und ein Konto ohne Passwort bekommt auf seiner Seite keins. Ein Konto mit Passwort, etwa ein Notzugang, meldet sich an LDAP vorbei an: Aussperren lässt es sich nur mit *Deaktivieren* in der DLCDB. Das gilt auch, wenn sein Passwort zugleich das LDAP-Passwort ist, denn die DLCDB prüft ihre eigenen Passwörter zuerst.
+- **Gruppen:** Es zählen nur die in `AUTH_LDAP_MIRROR_GROUPS` genannten LDAP-Gruppen. Sie werden als DLCDB-Gruppen gespiegelt: Ihre Mitglieder setzt LDAP bei jedem Login, auf der Seite der Gruppe sind Name und Mitglieder nur lesbar. Jede andere LDAP-Gruppe gibt nichts, auch wenn eine DLCDB-Gruppe gleich heißt. Eine gespiegelte Gruppe entsteht beim ersten Login eines Mitglieds; soll sie vorher Berechtigungen und Mandanten bekommen, unter *Neue Gruppe* eine Gruppe mit exakt dem LDAP-Namen anlegen.
 - **Flags:** Mitglieder von `AUTH_LDAP_GROUP_STAFF` erhalten das Staff-Flag, Mitglieder von `AUTH_LDAP_GROUP_SUPERUSERS` Staff- und Superuser-Flag. Alle Flags, auch *Aktiv*, werden bei jedem Login neu aus LDAP gesetzt: Ein deaktivierter Benutzer ist nach dem nächsten Login wieder aktiv, solange er in der LDAP-Gruppe ist. *Deaktivieren* in der DLCDB meldet ihn nur sofort ab; aussperren lässt er sich nur in LDAP.
-- **Gruppen:** Die in `AUTH_LDAP_MIRROR_GROUPS` genannten LDAP-Gruppen werden als DLCDB-Gruppen gespiegelt; ihre Mitglieder setzt LDAP bei jedem Login. Eine gespiegelte Gruppe entsteht beim ersten Login eines Mitglieds; soll sie vorher Berechtigungen und Mandanten bekommen, unter *Neue Gruppe* eine Gruppe mit exakt dem LDAP-Namen anlegen.
+- **Superuser** haben alle Berechtigungen, sehen Geräte aber auch mit LDAP nur über ihre Gruppen. Sollen sie Geräte sehen, die LDAP-Gruppe der Superuser mit ihrem Namen (dem `cn`, nicht dem DN) in `AUTH_LDAP_MIRROR_GROUPS` aufnehmen und der gespiegelten Gruppe die Mandanten ankreuzen.
+- **Passwort:** Ein Konto meldet sich über LDAP an oder mit einem Passwort der DLCDB, nicht mit beidem. Der erste Login über LDAP entfernt ein Passwort der DLCDB, und ein Konto ohne Passwort bekommt auf seiner Seite keins. Ein Konto mit Passwort, etwa ein Notzugang, meldet sich an LDAP vorbei an: Aussperren lässt es sich nur mit *Deaktivieren* in der DLCDB. Das gilt auch, wenn sein Passwort zugleich das LDAP-Passwort ist, denn die DLCDB prüft ihre eigenen Passwörter zuerst.
 
 ## Statuswechsel
 
