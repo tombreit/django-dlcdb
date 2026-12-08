@@ -257,6 +257,23 @@ def test_detail_is_read_only_without_the_change_permission(login, tenant):
     assert client.post(url, {"name": "Renamed", "contact_email": ""}).status_code == 403
 
 
+def test_detail_lists_the_active_users_who_see_the_tenant(login, setup):
+    tenant_a, _tenant_b, it, ops_a, helpdesk = setup
+    User = get_user_model()
+    active = User.objects.create_user(email="active@example.com", username="active")
+    inactive = User.objects.create_user(email="inactive@example.com", username="inactive", is_active=False)
+    elsewhere = User.objects.create_user(email="elsewhere@example.com", username="elsewhere")
+    it.user_set.add(active, inactive)
+    ops_a.user_set.add(active)
+    helpdesk.user_set.add(elsewhere)
+
+    response = login("tenants.view_tenant").get(reverse("tenants:detail", args=[tenant_a.pk]))
+
+    # Once although two of their groups see A; neither the deactivated user nor a group's that doesn't.
+    assert response.context["users"] == [active]
+    assert "<li>active@example.com</li>" in response.content.decode()
+
+
 def test_detail_renames_and_keeps_the_groups(login, setup):
     tenant_a, *_rest = setup
     client = login("tenants.view_tenant", "tenants.change_tenant")

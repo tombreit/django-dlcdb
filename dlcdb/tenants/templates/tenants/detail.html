@@ -46,7 +46,21 @@
         <dt>{% translate "Imports" %}</dt>
         <dd>{{ import_count }}</dd>
         <dt>{% translate "Users who see this tenant" %}</dt>
-        <dd>{{ tenant.user_count }}</dd>
+        <dd>
+          {% if users %}
+            {# Native disclosure, as in the tenant matrix: the count expands to the users' list. #}
+            <details>
+              <summary title="{% translate "Active user accounts; with LDAP as of each user's last login" %}">{{ users|length }}</summary>
+              <ul class="list-unstyled mb-0">
+                {% for account in users %}
+                  <li>{{ account }}</li>
+                {% endfor %}
+              </ul>
+            </details>
+          {% else %}
+            0
+          {% endif %}
+        </dd>
       </dl>
       {% if perms.tenants.delete_tenant and not delete_url %}
         <p class="small text-secondary mb-0 mt-3">{% translate "A tenant with devices or imports cannot be deleted." %}</p>

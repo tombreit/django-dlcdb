@@ -129,12 +129,15 @@ def detail(request, pk):
         form = TenantForm(instance=tenant)
 
     import_count = tenant.importerlist_set.count()
+    # Active users only, like the matrix: the template shows their number and lists them.
+    users = list(get_user_model().objects.filter(is_active=True, groups__tenant=tenant).distinct().order_by("email"))
     return TemplateResponse(
         request,
         "tenants/detail.html",
         {
             "tenant": tenant,
             "import_count": import_count,
+            "users": users,
             "form": form,
             "can_change": can_change,
             # Back and Cancel of theme/_detail_base.html.
