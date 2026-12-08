@@ -28,7 +28,7 @@
 
   <p class="text-secondary">
     {% translate "Users get access to a tenant's devices through their groups: tick a group in a tenant's column to give all its members access. A group that should access all tenants needs a tick in every column, including the column of each new tenant." %}
-    {% if can_change %}{% translate "Each tick is saved immediately." %}{% endif %}
+    {% if can_change %}{% translate "Each tick is saved once confirmed." %}{% endif %}
   </p>
 
   <div class="alert alert-warning small py-2" role="note">
@@ -75,14 +75,15 @@
         Each click is saved by views.toggle, which returns the tenant's "users
         with access" line (partial "user-count"); hx-sync keeps quick clicks in order.
         {% endcomment %}
-        <tbody>
+        {# Top-aligned: a checkbox stays beside the group name when its members expand. #}
+        <tbody class="align-top">
           {% for group, cells in rows %}
             <tr>
               <th scope="row">
                 {{ group.name }}
                 {% if group.active_members %}
-                  {# Native disclosure: the member count expands to the members' list. #}
-                  <details class="d-inline-block align-top small text-secondary fw-normal">
+                  {# Native disclosure below the name: the member count expands to the members' list. #}
+                  <details class="small text-secondary fw-normal">
                     <summary title="{% translate "Active user accounts; with LDAP as of each user's last login" %}">
                       {% blocktranslate count counter=group.active_members|length %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}
                     </summary>
@@ -93,9 +94,9 @@
                     </ul>
                   </details>
                 {% else %}
-                  <span class="small text-secondary fw-normal" title="{% translate "Active user accounts; with LDAP as of each user's last login" %}">
-                    · {% blocktranslate count counter=0 %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}
-                  </span>
+                  <div class="small text-secondary fw-normal" title="{% translate "Active user accounts; with LDAP as of each user's last login" %}">
+                    {% blocktranslate count counter=0 %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}
+                  </div>
                 {% endif %}
               </th>
               {% for tenant, checked in cells %}
@@ -105,6 +106,8 @@
                          {% if checked %}checked{% endif %}
                          {% if can_change %}
                            hx-post="{% url 'tenants:toggle' tenant.pk group.pk %}"
+                           data-confirm-tick="{% blocktranslate with tenant=tenant.name group=group.name %}Make the devices of tenant “{{ tenant }}” visible to group “{{ group }}”?{% endblocktranslate %}"
+                           data-confirm-untick="{% blocktranslate with tenant=tenant.name group=group.name %}Hide the devices of tenant “{{ tenant }}” from group “{{ group }}”?{% endblocktranslate %}"
                            hx-target="#user-count-{{ tenant.pk }}"
                            hx-swap="outerHTML"
                            hx-sync="closest table:queue all"
@@ -123,3 +126,22 @@
     <p class="text-muted">{% translate "Tenants and groups are needed to decide who sees which devices." %}</p>
   {% endif %}
 {% endblock body %}
+
+{% block extra_js %}
+  {% if can_change %}
+    <script>
+      // A click asks first: a tick or an untick question (data-confirm-*).
+      // A cancelled click is undone, since nothing was saved.
+      document.addEventListener('htmx:confirm', (event) => {
+        const box = event.detail.elt
+        if (!box.matches('.tenant-matrix [name="sees"]')) return
+        event.preventDefault()
+        if (window.confirm(box.checked ? box.dataset.confirmTick : box.dataset.confirmUntick)) {
+          event.detail.issueRequest(true)
+        } else {
+          box.checked = !box.checked
+        }
+      })
+    </script>
+  {% endif %}
+{% endblock extra_js %}

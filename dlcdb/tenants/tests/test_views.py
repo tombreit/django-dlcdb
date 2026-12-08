@@ -74,6 +74,7 @@ def test_matrix_shows_which_groups_see_which_tenant(login, setup):
     content = response.content.decode()
     assert content.count('name="sees"') == 6
     assert "hx-post" not in content
+    assert "htmx:confirm" not in content
 
 
 def test_matrix_lists_the_active_members_of_each_group(login, setup):
@@ -87,9 +88,19 @@ def test_matrix_lists_the_active_members_of_each_group(login, setup):
     content = login("tenants.view_tenant").get(reverse("tenants:index")).content.decode()
 
     # Only "it" has members, so only its row expands; the list is sorted.
-    assert content.count('<details class="d-inline-block') == 1
+    assert content.count('<summary title="Active user accounts') == 1
     assert content.index("<li>adam@example.com</li>") < content.index("<li>zoe@example.com</li>")
     assert "gone@example.com" not in content
+
+
+def test_matrix_asks_before_each_click(login, setup):
+    tick = 'data-confirm-tick="Make the devices of tenant “A” visible to group “it”?"'
+    untick = 'data-confirm-untick="Hide the devices of tenant “A” from group “it”?"'
+
+    content = login("tenants.view_tenant", "tenants.change_tenant").get(reverse("tenants:index")).content.decode()
+    assert tick in content
+    assert untick in content
+    assert "htmx:confirm" in content
 
 
 def test_matrix_notes_that_permissions_apply_in_every_tenant(login):
