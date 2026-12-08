@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: EUPL-1.2
 
-"""Which Django user an LDAP login gets, whether the email or the account name was typed in."""
+"""
+Which Django user an LDAP login gets, whether the email or the account name was typed
+in, and whether its session still gets it.
+"""
 
 from types import SimpleNamespace
 
@@ -41,3 +44,15 @@ def test_a_new_ldap_user_is_built_with_the_entrys_email():
 def test_an_entry_without_mail_fails_the_login():
     with pytest.raises(_LDAPUser.AuthenticationFailed):
         EmailLDAPBackend().get_or_build_user("alovelace", _entry())
+
+
+@pytest.mark.django_db
+def test_a_deactivated_user_loses_their_ldap_session():
+    # Django loads a session's user through the backend that logged them in.
+    ada = CustomUser.objects.create_user(email="ada@example.com", username="ada")
+    assert EmailLDAPBackend().get_user(ada.pk) == ada
+
+    ada.is_active = False
+    ada.save()
+
+    assert EmailLDAPBackend().get_user(ada.pk) is None

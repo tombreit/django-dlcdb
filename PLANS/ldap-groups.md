@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # LDAP groups: one way from LDAP into DLCDB
 
-**Status:** batch 1 done (no `AUTH_LDAP_FIND_GROUP_PERMS`); next: batch 2. Started 2026-12-08. This is a living document.
+**Status:** batch 2 done (deactivating logs an LDAP user out); next: batch 3, which needs your decision. Started 2026-12-08. This is a living document.
 
 ## The goal
 
@@ -192,7 +192,7 @@ Ideas for the same goal that this plan doesn't take on:
 
 - [x] **0.** This plan.
 - [x] **1.** Drop `AUTH_LDAP_FIND_GROUP_PERMS`.
-- [ ] **2.** Deactivating logs an LDAP user out.
+- [x] **2.** Deactivating logs an LDAP user out.
 - [ ] **3.** Deactivated stays deactivated (decision).
 - [ ] **4.** Mirroring on Univention (sample, or drop the variant).
 - [ ] **5.** LDAP or password, not both (decision).

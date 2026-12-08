@@ -26,3 +26,8 @@ class EmailLDAPBackend(LDAPBackend):
         if not mail:
             raise ldap_user.AuthenticationFailed("the LDAP entry has no mail attribute")
         return super().get_or_build_user(mail[0], ldap_user)
+
+    def get_user(self, user_id):
+        # Like ModelBackend: a deactivated user's session ends with their next request.
+        user = super().get_user(user_id)
+        return user if user and user.is_active else None
