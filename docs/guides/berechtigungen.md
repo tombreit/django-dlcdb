@@ -38,7 +38,7 @@ Ist die Anmeldung via LDAP eingeschaltet (`AUTH_LDAP` in der `.env`, siehe [Setu
 
 - **Benutzername** ist der Kontoname aus LDAP: `sAMAccountName` im Active Directory, `uid` bei OpenLDAP (Univention). Angemeldet wird mit ihm oder mit der E-Mail-Adresse (`mail`).
 - **Anmelden** darf, wer Mitglied von `AUTH_LDAP_REQUIRE_GROUP`, `AUTH_LDAP_GROUP_STAFF` oder `AUTH_LDAP_GROUP_SUPERUSERS` ist.
-- **Flags:** Mitglieder von `AUTH_LDAP_GROUP_STAFF` erhalten das Staff-Flag, Mitglieder von `AUTH_LDAP_GROUP_SUPERUSERS` Staff- und Superuser-Flag. Alle Flags, auch *Aktiv*, werden bei jedem Login neu aus LDAP gesetzt: Ein deaktivierter Benutzer ist nach dem nächsten Login wieder aktiv, solange er in der LDAP-Gruppe ist.
+- **Flags:** Mitglieder von `AUTH_LDAP_GROUP_STAFF` erhalten das Staff-Flag, Mitglieder von `AUTH_LDAP_GROUP_SUPERUSERS` Staff- und Superuser-Flag. Alle Flags, auch *Aktiv*, werden bei jedem Login neu aus LDAP gesetzt: Ein deaktivierter Benutzer ist nach dem nächsten Login wieder aktiv, solange er in der LDAP-Gruppe ist. *Deaktivieren* in der DLCDB meldet ihn nur sofort ab; aussperren lässt er sich nur in LDAP.
 - **Gruppen:** Die in `AUTH_LDAP_MIRROR_GROUPS` genannten LDAP-Gruppen werden als DLCDB-Gruppen gespiegelt; ihre Mitglieder setzt LDAP bei jedem Login. Eine gespiegelte Gruppe entsteht beim ersten Login eines Mitglieds; soll sie vorher Berechtigungen und Mandanten bekommen, unter *Neue Gruppe* eine Gruppe mit exakt dem LDAP-Namen anlegen.
 
 ## Statuswechsel

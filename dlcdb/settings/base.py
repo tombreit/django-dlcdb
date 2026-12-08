@@ -607,6 +607,7 @@ if env("AUTH_LDAP"):
     )
 
     AUTH_LDAP_USER_FLAGS_BY_GROUP = {
+        # LDAP owns Active: a login activates an account that was deactivated in DLCDB.
         "is_active": AUTH_LDAP_REQUIRE_GROUP,
         "is_staff": LDAPGroupQuery(env.str("AUTH_LDAP_GROUP_SUPERUSERS"))
         | LDAPGroupQuery(env.str("AUTH_LDAP_GROUP_STAFF")),

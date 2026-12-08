@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # LDAP groups: one way from LDAP into DLCDB
 
-**Status:** batch 2 done (deactivating logs an LDAP user out); next: batch 3, which needs your decision. Started 2026-12-08. This is a living document.
+**Status:** batch 3 done (LDAP owns Active); next: batch 4, which needs your answer: is Univention used? Started 2026-12-08. This is a living document.
 
 ## The goal
 
@@ -71,7 +71,7 @@ In LDAP, Alice is in `dlcdb` (the gate group), `dlcdb-inventory` and `helpdesk`.
   - She sees tenant A and has the permissions of `dlcdb` and `dlcdb-inventory`, from her DLCDB memberships only. Her user page and the group pages show exactly that.
   - `helpdesk` gives her nothing. If it should, it gets mirrored: she then shows as its member and gets its tenant B too.
 - **She leaves the inventory team:** it takes effect at her next login, for permissions and devices together.
-- **Deactivated in DLCDB:** she is logged out at once (batch 2) and stays deactivated (batch 3, if you choose so).
+- **Deactivated in DLCDB:** she is logged out at once (batch 2). Her next login activates her again while she is in the LDAP group: LDAP owns Active (batch 3).
 - **Local password:** as decided in batch 5.
 - **Univention:** as with Active Directory (batch 4).
 
@@ -80,7 +80,7 @@ In LDAP, Alice is in `dlcdb` (the gate group), `dlcdb-inventory` and `helpdesk`.
 | Where do a user's permissions come from? | DLCDB groups, plus every DLCDB group named like one of their LDAP groups, checked live | Their DLCDB groups |
 | Where do their devices come from? | Their DLCDB groups' tenants | Unchanged |
 | When does an LDAP group change take effect? | Partly at once (mechanism 4), partly at the next login | At the next login |
-| What does *Deactivate* do to an LDAP user? | Nothing they notice until their next login, which re-activates them | Logs them out; they stay out (if 3b) |
+| What does *Deactivate* do to an LDAP user? | Nothing they notice until their next login, which re-activates them | Logs them out at once; only LDAP locks them out |
 | Can an LDAP user get around LDAP? | Yes, with a local password | As decided in batch 5 |
 | Does mirroring work on Univention? | Probably not | Yes |
 
@@ -110,20 +110,19 @@ In LDAP, Alice is in `dlcdb` (the gate group), `dlcdb-inventory` and `helpdesk`.
 - **Today:** Django loads the user of a session through the backend they logged in with. `ModelBackend.get_user` returns nothing for a deactivated user, so a local account is logged out at its next click. `LDAPBackend.get_user` doesn't check Active, so an LDAP account stays logged in. Since batch 1 it has no permissions any more, but it still sees the dashboard: its tiles and charts count its tenants' devices without asking for a permission.
 - **Change:** `EmailLDAPBackend.get_user` returns `None` for an inactive user, like `ModelBackend`. That is three lines, plus a test in `dlcdb/accounts/tests/test_ldap_backend.py`. `get_user` opens no LDAP connection, so the test needs no LDAP server.
 - **Simpler because:** *Deactivate* means "logged out now" for every account, local or LDAP.
-- **What you notice:** a deactivated LDAP user's next click lands on the login page. Their next login still makes them Active again, until batch 3.
+- **What you notice:** a deactivated LDAP user's next click lands on the login page. Their next login still makes them Active again, because LDAP owns Active (batch 3).
 - **Files:** `dlcdb/accounts/ldap_backends.py` and its test. No NEWS line: it is a fix.
 
-### Batch 3: deactivated stays deactivated (easy, needs your decision)
+### Batch 3: who owns "active" (decided: LDAP)
 
-- **Today:** mechanism 2 also sets Active at each login (`"is_active"` in `AUTH_LDAP_USER_FLAGS_BY_GROUP`). Since the gate already turns away everyone outside the LDAP groups, this mapping only does one thing: it re-activates accounts that someone deactivated in DLCDB. The user page explains it under the *Deactivate* button: "With LDAP, the next login activates the account again while the user is in the LDAP group: remove them there for good."
-- **Option (b), proposed:** drop `"is_active"` from `AUTH_LDAP_USER_FLAGS_BY_GROUP`. The gate still turns away non-members, and Django's login form refuses a deactivated account ("This account is inactive."). The hint on the user page goes.
-- **Option (a):** keep it. LDAP owns Active, offboarding happens in LDAP only, and DLCDB's *Deactivate* is a "log out now" button (batch 2).
-- **Simpler because (b):** Active means the same for every account, and the settings, the user page and the docs each lose an explanation.
-- **What you notice with (b):**
-  - Someone who returns and is back in the LDAP group must be reactivated in DLCDB by hand.
-  - Accounts that are deactivated in DLCDB but still in the LDAP group stay out from now on. Today their next login lets them in. Check the deactivated users before deploying.
-- **Files with (b):** `dlcdb/settings/base.py`; the user page template (`accounts/users/detail.html`) and the docs lose the hint; a NEWS line.
-- **Needs from you:** (a) or (b).
+- **Today:** mechanism 2 also sets Active at each login (`"is_active"` in `AUTH_LDAP_USER_FLAGS_BY_GROUP`). Since the gate already turns away everyone outside the LDAP groups, this mapping only does one thing: it re-activates accounts that someone deactivated in DLCDB.
+- **Decided 2026-12-08: LDAP owns Active, while LDAP is in use.**
+  - Offboarding happens in LDAP.
+  - DLCDB's *Deactivate* logs an LDAP user out at once (batch 2). Their next login activates them again while they are in the LDAP group.
+  - Without LDAP, DLCDB owns Active, as before.
+- **Change:** no code. The mapping stays, with a comment in `dlcdb/settings/base.py`. The hint under *Deactivate* on the user page and `docs/guides/berechtigungen.md` › LDAP now say that deactivating only logs an LDAP user out, and that only LDAP locks them out.
+- **Simpler because:** there is one place where an LDAP user's access is granted and withdrawn, the directory, and DLCDB says so where an administrator deactivates someone.
+- **Files:** `dlcdb/settings/base.py`, `dlcdb/accounts/templates/accounts/users/detail.html` (a new msgid, translated by you), `docs/guides/berechtigungen.md`. No NEWS line: nothing changes for the users.
 
 ### Batch 4: mirroring on Univention (medium, needs a sample from you)
 
@@ -176,10 +175,10 @@ Ideas for the same goal that this plan doesn't take on:
 ## Decisions
 
 - **Permissions only through DLCDB group membership, like tenants:** no `AUTH_LDAP_FIND_GROUP_PERMS` (batch 1). An LDAP change takes effect at the next login. Removals already did, because the old membership kept granting until then. Not the live lookup: it granted permissions without tenants, the user page couldn't show them, it ignored Active, and it queried LDAP on every request.
+- **With LDAP in use, LDAP owns Active** (batch 3): a login activates an account that was deactivated in DLCDB, and DLCDB's *Deactivate* logs an LDAP user out at once (batch 2). Not a deactivation that sticks (dropping `"is_active"` from `AUTH_LDAP_USER_FLAGS_BY_GROUP`): access would then be granted and withdrawn in two places, and a returning user would need reactivating in DLCDB by hand.
 
 ## Open questions
 
-- Batch 3: who owns Active for an LDAP account, (a) LDAP or (b) DLCDB?
 - Batch 4: is Univention used? If so, a group sample.
 - Batch 5: local passwords on LDAP accounts, (a), (b) or (c)?
 
@@ -193,7 +192,7 @@ Ideas for the same goal that this plan doesn't take on:
 - [x] **0.** This plan.
 - [x] **1.** Drop `AUTH_LDAP_FIND_GROUP_PERMS`.
 - [x] **2.** Deactivating logs an LDAP user out.
-- [ ] **3.** Deactivated stays deactivated (decision).
+- [x] **3.** LDAP owns Active (decided).
 - [ ] **4.** Mirroring on Univention (sample, or drop the variant).
 - [ ] **5.** LDAP or password, not both (decision).
 - [ ] **6.** Wrap-up.
