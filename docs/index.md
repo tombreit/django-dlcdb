@@ -16,8 +16,9 @@ Die DLCDB verwaltet den Lebenszyklus von IT-Assets, von der Bestellung
 
 Devices, Records, Audit-Trail: die Architektur der DLCDB in fünf Minuten.
 
-+++
+```{card-footer}
 [Konzept »](konzept)
+```
 :::
 
 :::{grid-item-card} {octicon}`heart;1.5em;sd-me-1` Erste Schritte
@@ -26,8 +27,9 @@ Devices, Records, Audit-Trail: die Architektur der DLCDB in fünf Minuten.
 
 Beginne deine IT-Assets/Devices mit der DLCDB zu verwalten.
 
-+++
+```{card-footer}
 [Erste Schritte »](guides/erste_schritte)
+```
 :::
 
 :::{grid-item-card} {octicon}`device-desktop;1.5em;sd-me-1` Geräte
@@ -36,8 +38,9 @@ Beginne deine IT-Assets/Devices mit der DLCDB zu verwalten.
 
 Die zentrale Geräteverwaltung: Übersicht, Detailseite und Zustände.
 
-+++
+```{card-footer}
 [Geräte »](guides/devices)
+```
 :::
 
 :::{grid-item-card} {octicon}`rocket;1.5em;sd-me-1` Setup
@@ -46,8 +49,9 @@ Die zentrale Geräteverwaltung: Übersicht, Detailseite und Zustände.
 
 Die DLCDB ist ein Django-Projekt und ist schnell und einfach aufgesetzt.
 
-+++
+```{card-footer}
 [Setup »](betrieb/setup)
+```
 :::
 
 ::::
