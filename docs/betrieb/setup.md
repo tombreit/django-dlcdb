@@ -253,23 +253,7 @@ npm run build
 # edit .env, for development set DJANGO_DEBUG=true
 ```
 
-:::{note}
-**LDAP.** Set `AUTH_LDAP=true` and the `AUTH_LDAP_*` variables in `.env` (see
-the comments there); what the LDAP groups do is described in
-[Berechtigungen › LDAP](../guides/berechtigungen.md#ldap). Set `LDAP_VARIANT`
-to match your directory: `msad` (default) for Microsoft Active Directory, or
-`openldap` for OpenLDAP-based directories (e.g. Univention Corporate Server).
-This selects the appropriate group type (`ActiveDirectoryGroupType` vs.
-`PosixGroupType`).
-
-`AUTH_LDAP_GROUPS_DN` and `AUTH_LDAP_GROUP_FILTER` say where the groups to
-mirror are: for Active Directory usually the users DN and
-`(objectClass=group)`, for Univention `cn=groups,<LDAP base>` and
-`(objectClass=posixGroup)`. On a Univention server that runs Samba AD, ports
-389/636 belong to Samba, which answers like Active Directory; Univention's
-OpenLDAP listens on 7389/7636, the ports Univention recommends for
-integrations (with `LDAP_VARIANT=openldap`).
-:::
+LDAP is set up in DLCDB itself, not in `.env`: see [LDAP](#ldap).
 
 **Run this project**
 
@@ -403,6 +387,43 @@ variables fill `MAILERS["default"]`.
 
 While the mail server is unreachable, the error mail fails, and with it the
 request that logged the error (500): Django's default since 6.1.
+
+### LDAP
+
+A superuser sets up the login through LDAP on *Settings › LDAP*; nothing about
+it is in `.env`, and a change applies at the next login, without a restart.
+The page's *Test* checks the values in the form before they are saved: the
+bind, the group search and, given a user, what their login would get. Which
+LDAP groups DLCDB mirrors is ticked on *Settings › Groups and permissions ›
+LDAP groups*; what the groups do is described in
+[Berechtigungen › LDAP](../guides/berechtigungen.md#ldap).
+
+* *Directory type*: Active Directory, or OpenLDAP for OpenLDAP-based directories
+  such as Univention Corporate Server. On a Univention server that runs Samba
+  AD, ports 389/636 belong to Samba, which answers like Active Directory;
+  Univention's OpenLDAP listens on 7389/7636, the ports Univention recommends for
+  integrations.
+* *Groups DN* and *Group filter* say where the groups are: for Active Directory
+  usually the users DN and `(objectClass=group)`, for Univention
+  `cn=groups,<LDAP base>` and `(objectClass=posixGroup)`. A narrow filter, such
+  as `(&(objectClass=group)(cn=dlcdb-*))`, keeps the LDAP groups list short:
+  Active Directory returns at most 1000 groups to it.
+
+Local accounts are checked first, so a broken LDAP setup locks no superuser
+out: `./manage.py changepassword <email>` gives an account a local password
+(`./manage.py createsuperuser` a new account), which logs in past LDAP. Its
+first login through LDAP removes that password again.
+
+### Secret key
+
+`SECRET_KEY` in `.env` also encrypts the secrets DLCDB stores: the HR API token
+and the LDAP bind password. To change the key, put the old one into
+`SECRET_KEY_FALLBACKS` (comma-separated, if several) and keep it there until
+*Settings › HR API sync configuration* and *Settings › LDAP* have each been
+saved once, which encrypts the secrets with the new key. Without the old key,
+and in a database copied to an instance with another key, both secrets count as
+not set (the journal warns): the HR sync and the LDAP logins fail until they are
+entered again.
 
 ### SQLite
 

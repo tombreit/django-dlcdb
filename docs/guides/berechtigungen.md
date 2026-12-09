@@ -34,7 +34,7 @@ Berechtigungen werden **Gruppen** zugewiesen, nicht einzelnen Benutzern: *Einste
 
 ### LDAP
 
-Ist die Anmeldung via LDAP eingeschaltet (`AUTH_LDAP` in der `.env`, siehe [Setup](../betrieb/setup.md)), gilt dieselbe Regel wie ohne LDAP: Die Gruppen eines Kontos bestimmen, was es darf und welche Geräte es sieht. Geteilt wird nur die Pflege:
+Ist die Anmeldung via LDAP eingeschaltet (*Einstellungen › LDAP*, nur für Superuser, siehe [Setup](../betrieb/setup.md#ldap)), gilt dieselbe Regel wie ohne LDAP: Die Gruppen eines Kontos bestimmen, was es darf und welche Geräte es sieht. Geteilt wird nur die Pflege:
 
 - **LDAP entscheidet bei jedem Login,** wer sich anmelden darf, die Flags *Aktiv*, *Staff* und *Superuser* und wer Mitglied der gespiegelten Gruppen ist.
 - **Die DLCDB entscheidet,** was eine Gruppe darf und welche Mandanten sie sieht.
@@ -44,10 +44,10 @@ Eine Änderung in LDAP wirkt deshalb erst beim nächsten Login, für Berechtigun
 Die Einstellungen im Einzelnen:
 
 - **Benutzername** ist der Kontoname aus LDAP: `sAMAccountName` im Active Directory, `uid` bei OpenLDAP (Univention). Angemeldet wird mit ihm oder mit der E-Mail-Adresse (`mail`).
-- **Anmelden** darf, wer Mitglied von `AUTH_LDAP_REQUIRE_GROUP`, `AUTH_LDAP_GROUP_STAFF` oder `AUTH_LDAP_GROUP_SUPERUSERS` ist.
-- **Gruppen:** Es zählen nur die in `AUTH_LDAP_MIRROR_GROUPS` genannten LDAP-Gruppen. Sie werden als DLCDB-Gruppen gespiegelt: Ihre Mitglieder setzt LDAP bei jedem Login, auf der Seite der Gruppe sind Name und Mitglieder nur lesbar. Jede andere LDAP-Gruppe gibt nichts, auch wenn eine DLCDB-Gruppe gleich heißt. Eine gespiegelte Gruppe entsteht beim ersten Login eines Mitglieds; soll sie vorher Berechtigungen und Mandanten bekommen, unter *Neue Gruppe* eine Gruppe mit exakt dem LDAP-Namen anlegen und unter *Einstellungen › Mandanten* ihre Mandanten ankreuzen.
-- **Flags:** Mitglieder von `AUTH_LDAP_GROUP_STAFF` erhalten das Staff-Flag, Mitglieder von `AUTH_LDAP_GROUP_SUPERUSERS` Staff- und Superuser-Flag. Alle Flags, auch *Aktiv*, werden bei jedem Login neu aus LDAP gesetzt: Ein deaktivierter Benutzer ist nach dem nächsten Login wieder aktiv, solange er in der LDAP-Gruppe ist. *Deaktivieren* in der DLCDB meldet ihn nur sofort ab; aussperren lässt er sich nur in LDAP.
-- **Superuser** haben alle Berechtigungen, sehen Geräte aber auch mit LDAP nur über ihre Gruppen. Sollen sie Geräte sehen, die LDAP-Gruppe der Superuser mit ihrem Namen (dem `cn`, nicht dem DN) in `AUTH_LDAP_MIRROR_GROUPS` aufnehmen und unter *Einstellungen › Mandanten* die Mandanten der gespiegelten Gruppe ankreuzen.
+- **Anmelden** darf, wer Mitglied der Anmelde-, der Staff- oder der Superuser-Gruppe ist, die *Einstellungen › LDAP* nennt.
+- **Gruppen:** Es zählen nur die gespiegelten LDAP-Gruppen, angekreuzt unter *Einstellungen › Gruppen und Berechtigungen › LDAP-Gruppen*; ankreuzen darf, wer Gruppen anlegen und ändern und Benutzer ändern darf. Ein Häkchen legt die DLCDB-Gruppe mit dem Namen der LDAP-Gruppe an oder übernimmt die gleichnamige: Ihre Mitglieder setzt LDAP ab dem nächsten Login, auf der Seite der Gruppe sind Name und Mitglieder nur lesbar. Berechtigungen und Mandanten bekommt sie wie jede Gruppe. Jede andere LDAP-Gruppe gibt nichts, auch wenn eine DLCDB-Gruppe gleich heißt. Ein entferntes Häkchen nimmt die LDAP-Konten sofort aus der Gruppe; die Gruppe und ihre Konten mit Passwort bleiben.
+- **Flags:** Mitglieder der Staff-Gruppe erhalten das Staff-Flag, Mitglieder der Superuser-Gruppe Staff- und Superuser-Flag. Alle Flags, auch *Aktiv*, werden bei jedem Login neu aus LDAP gesetzt: Ein deaktivierter Benutzer ist nach dem nächsten Login wieder aktiv, solange er in der LDAP-Gruppe ist. *Deaktivieren* in der DLCDB meldet ihn nur sofort ab; aussperren lässt er sich nur in LDAP.
+- **Superuser** haben alle Berechtigungen, sehen Geräte aber auch mit LDAP nur über ihre Gruppen. Sollen sie Geräte sehen, die LDAP-Gruppe der Superuser unter *LDAP-Gruppen* ankreuzen und unter *Einstellungen › Mandanten* ihre Mandanten.
 - **Passwort:** Ein Konto meldet sich über LDAP an oder mit einem Passwort der DLCDB, nicht mit beidem. Der erste Login über LDAP entfernt ein Passwort der DLCDB, und ein Konto ohne Passwort bekommt auf seiner Seite keins. Ein Konto mit Passwort, etwa ein Notzugang, meldet sich an LDAP vorbei an: Aussperren lässt es sich nur mit *Deaktivieren* in der DLCDB. Das gilt auch, wenn sein Passwort zugleich das LDAP-Passwort ist, denn die DLCDB prüft ihre eigenen Passwörter zuerst.
 
 ## Statuswechsel
@@ -86,13 +86,13 @@ Die IT verwaltet alle Geräte, die Bibliothek ihre Leihgeräte, der Einkauf die 
 
 | LDAP-Gruppe | Mitglieder | in der DLCDB |
 |---|---|---|
-| `dlcdb` | alle, die sich anmelden dürfen | nur die Anmeldung (`AUTH_LDAP_REQUIRE_GROUP`) |
-| `dlcdb-superuser` | Betrieb | Superuser (`AUTH_LDAP_GROUP_SUPERUSERS`, `AUTH_LDAP_GROUP_STAFF`); Geräte nur über eine weitere Gruppe |
+| `dlcdb` | alle, die sich anmelden dürfen | nur die Anmeldung (Anmeldegruppe) |
+| `dlcdb-superuser` | Betrieb | Superuser (Superuser- und Staff-Gruppe); Geräte nur über eine weitere Gruppe |
 | `dlcdb-it` | IT | gespiegelt: *Tägliche Arbeit*, Mandanten *IT* und *Bibliothek* |
 | `dlcdb-bibliothek` | Bibliothek | gespiegelt: *Tägliche Arbeit*, Mandant *Bibliothek* |
 | `dlcdb-procurement` | Einkauf | gespiegelt: nur Lizenzen, Mandanten *IT* und *Bibliothek* |
 
-Gespiegelt heißt: in `AUTH_LDAP_MIRROR_GROUPS` genannt.
+Gespiegelt heißt: unter *LDAP-Gruppen* angekreuzt.
 
 **In LDAP**
 
@@ -109,19 +109,20 @@ Gespiegelt heißt: in `AUTH_LDAP_MIRROR_GROUPS` genannt.
 
 **In der DLCDB**, als Superuser aus der Installation:
 
-3. Mandanten anlegen, *Einstellungen › Mandanten › Mandant hinzufügen*:
+3. LDAP einrichten, *Einstellungen › LDAP*: als Anmeldegruppe den DN von `dlcdb`, als Staff- und Superuser-Gruppe den von `dlcdb-superuser`. *Test* mit Bobs Kontonamen zeigt, ob er sich anmelden darf und welche LDAP-Gruppen er hat; dann einschalten und speichern.
+4. Mandanten anlegen, *Einstellungen › Mandanten › Mandant hinzufügen*:
    - `IT`
    - `Bibliothek`
-4. Bob, Carla und Erik melden sich einmal an. Dabei legt die DLCDB die gespiegelten Gruppen an, mit ihren Mitgliedern, noch ohne Berechtigungen und Mandanten.
-5. Berechtigungen, *Einstellungen › Gruppen und Berechtigungen*, die Seite jeder Gruppe:
+5. Gruppen spiegeln, *Einstellungen › Gruppen und Berechtigungen › LDAP-Gruppen*: `dlcdb-it`, `dlcdb-bibliothek` und `dlcdb-procurement` ankreuzen. Das legt die Gruppen an, noch ohne Berechtigungen und Mandanten; ihre Mitglieder kommen mit dem nächsten Login.
+6. Berechtigungen, *Einstellungen › Gruppen und Berechtigungen*, die Seite jeder Gruppe:
    - `dlcdb-it`: Gruppenprofil *Tägliche Arbeit*
    - `dlcdb-bibliothek`: Gruppenprofil *Tägliche Arbeit*
    - `dlcdb-procurement`: kein Gruppenprofil, nur *Record: Lizenz*: ansehen, hinzufügen, ändern
-6. Mandanten, *Einstellungen › Mandanten*, ankreuzen:
+7. Mandanten, *Einstellungen › Mandanten*, ankreuzen:
    - `dlcdb-it`: *IT* und *Bibliothek*
    - `dlcdb-bibliothek`: *Bibliothek*
    - `dlcdb-procurement`: *IT* und *Bibliothek*
-7. Prüfen, nicht als Superuser: Erik lädt die Seite neu. Das Menü bietet *Lizenzen* mit den Lizenzen beider Mandanten, aber keine *Geräte*; nur die Kacheln der Startseite zählen auch Geräte.
+8. Prüfen, nicht als Superuser: Erik meldet sich an. Das Menü bietet *Lizenzen* mit den Lizenzen beider Mandanten, aber keine *Geräte*; nur die Kacheln der Startseite zählen auch Geräte.
 
 **Im Alltag**
 

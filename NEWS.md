@@ -9,10 +9,10 @@ SPDX-License-Identifier: CC0-1.0
 *Latest news top*
 
 * ⚡ LDAP is set up on *Settings › LDAP* (superusers only, with a Test before saving), no longer in `.env`. Before the update, make sure a superuser can log in without LDAP (`createsuperuser`, `changepassword`): the update logs out every LDAP user, and LDAP logins fail until the values are entered there. Then tick the groups `AUTH_LDAP_MIRROR_GROUPS` named on *Settings › Groups and permissions › LDAP groups*, and delete the LDAP lines from `.env`, which hold the bind password in plain text
-* The HR API token is stored encrypted with `SECRET_KEY`: to change `SECRET_KEY`, put the old one into `SECRET_KEY_FALLBACKS` in `.env` until the HR API sync settings have been saved once
+* The HR API token and the LDAP bind password are stored encrypted with `SECRET_KEY`: to change `SECRET_KEY`, put the old one into `SECRET_KEY_FALLBACKS` in `.env` until the HR API sync and the LDAP settings have each been saved once
 * LDAP support is always installed: pip builds `python-ldap` on every installation, which needs `libldap2-dev libsasl2-dev python3-dev gcc`; drop `[ldap]` from the pip command, and use `requirements/prod.txt` instead of `prod-ldap.txt`
 * Groups: tenants are assigned only in the tenant matrix (*Settings › Tenants*); a group's page and the admin's tenant form list them
-* LDAP: two new required `.env` variables say where the groups to mirror are, `AUTH_LDAP_GROUPS_DN` and `AUTH_LDAP_GROUP_FILTER`. Active Directory: the users DN and `(objectClass=group)`, as before; Univention: `cn=groups,…` and `(objectClass=posixGroup)`, which makes mirroring work there
+* LDAP: *Groups DN* and *Group filter* on *Settings › LDAP* say where the groups to mirror are. Active Directory: the users DN and `(objectClass=group)`, as before; Univention: `cn=groups,…` and `(objectClass=posixGroup)`, which makes mirroring work there
 * LDAP: an account logs in through LDAP or with a DLCDB password, not both: its first login through LDAP removes the DLCDB password, and the user page sets none for an account without one
 * Login with the email address or the username, also with LDAP (Active Directory: `sAMAccountName`, Univention: `uid`); usernames no longer follow the email
 * QR codes are drawn when a page shows them, no longer stored: delete `data/media/qrcode/` on every instance; `generate_qrcodes` is gone. The room page links the room's QR code printout, and the inventory scanner ignores foreign QR codes instead of raising an alert
