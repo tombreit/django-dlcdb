@@ -121,7 +121,8 @@ class HrSyncConfigurationForm(forms.ModelForm):
         model = UdbSyncConfiguration
         fields = ["enabled", "url", "api_token", "room_number_pattern", "room_number_replacement"]
         widgets = {
-            "api_token": forms.PasswordInput(attrs={"autocomplete": "off"}),
+            # Browsers ignore "off" on password fields and fill in the user's own login.
+            "api_token": forms.PasswordInput(attrs={"autocomplete": "new-password"}),
             "room_number_pattern": forms.TextInput(attrs={"class": "font-monospace"}),
             "room_number_replacement": forms.TextInput(attrs={"class": "font-monospace"}),
         }

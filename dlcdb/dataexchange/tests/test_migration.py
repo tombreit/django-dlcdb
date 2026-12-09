@@ -19,6 +19,10 @@ reversible.
 import pytest
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
+from django.db.models import TextField
+from django.db.models.functions import Cast
+
+from dlcdb.dataexchange.models import UdbSyncConfiguration
 
 BEFORE_RENAME = [("dataexchange", "0001_initial")]
 AFTER_RENAME = [("dataexchange", "0002_rename_tables")]
@@ -152,3 +156,23 @@ def test_legacy_imports_get_the_tenant_of_their_devices():
         "imported_csv/no-devices.csv": None,
         "imported_csv/already-assigned.csv": "B",
     }
+
+
+BEFORE_ENCRYPTION = [("dataexchange", "0014_translatable_names")]
+AFTER_ENCRYPTION = [("dataexchange", "0015_udbsyncconfiguration_api_token_encrypted")]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_the_hr_token_is_encrypted_and_decrypted_on_the_way_back():
+    old_apps = _migrate(BEFORE_ENCRYPTION)
+    old_apps.get_model("dataexchange", "UdbSyncConfiguration").objects.create(api_token="s3cret-token")
+
+    _migrate(AFTER_ENCRYPTION)
+    stored = UdbSyncConfiguration.objects.annotate(stored=Cast("api_token", TextField())).values_list("stored")
+    assert "s3cret-token" not in stored.get()[0]
+    assert UdbSyncConfiguration.objects.get().api_token == "s3cret-token"
+
+    reverted_apps = _migrate(BEFORE_ENCRYPTION)
+    assert reverted_apps.get_model("dataexchange", "UdbSyncConfiguration").objects.get().api_token == "s3cret-token"
+
+    _migrate(AFTER_ENCRYPTION)

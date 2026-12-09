@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: EUPL-1.2
 
-from django import forms
 from django.contrib import admin, messages
 from django.utils.translation import gettext as _
 
@@ -144,20 +143,11 @@ class ImporterListAdmin(TenantScopedAdmin):
         getattr(messages, report.level)(request, report.short_html())
 
 
-class UdbSyncConfigurationForm(forms.ModelForm):
-    class Meta:
-        model = UdbSyncConfiguration
-        fields = "__all__"
-        widgets = {
-            # Mask the token in the admin form. `render_value` keeps the stored
-            # value on edit so saving the form does not wipe it.
-            "api_token": forms.PasswordInput(render_value=True),
-        }
-
-
 @admin.register(UdbSyncConfiguration)
 class UdbSyncConfigurationAdmin(admin.ModelAdmin):
-    form = UdbSyncConfigurationForm
+    # The token is set on the settings page (HrSyncConfigurationForm), which never
+    # sends it to the browser.
+    exclude = ["api_token"]
     actions = ["sync_now"]
 
     def has_add_permission(self, request):

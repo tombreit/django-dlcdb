@@ -51,6 +51,9 @@ environ.Env.read_env(INSTANCE_DIR / ".env")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env("DJANGO_DEBUG")
 SECRET_KEY = env("SECRET_KEY")
+# Former secret keys: still accepted for sessions and signed values, and for the
+# secrets stored encrypted (dlcdb.core.models.fields).
+SECRET_KEY_FALLBACKS = env.list("SECRET_KEY_FALLBACKS", default=[])
 
 # Application definition
 DJANGO_APPS = [

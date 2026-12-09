@@ -15,6 +15,7 @@ from django.utils.translation import gettext_lazy as _
 from dlcdb.journal.models import JournalEntry
 
 from ..core.models.abstracts import AuditBaseModel, SingletonBaseModel
+from ..core.models.fields import EncryptedTextField
 
 
 class OperationLogBase(AuditBaseModel):
@@ -240,11 +241,11 @@ class UdbSyncConfiguration(SingletonBaseModel):
             url="https://hr.example.org/api/external_interface/contracts/",
         ),
     )
-    api_token = models.CharField(
+    api_token = EncryptedTextField(
         max_length=255,
         blank=True,
         verbose_name=_("HR API token"),
-        help_text=_("Sent as the X-API-KEY header; stored in plain text in the database."),
+        help_text=_("Sent as the X-API-KEY header."),
     )
     room_number_pattern = models.CharField(
         max_length=255,

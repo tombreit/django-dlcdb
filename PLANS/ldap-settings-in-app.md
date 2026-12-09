@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # LDAP settings in the app: from `.env` into DLCDB
 
-**Status:** batch 1 done; next: batch 2, encrypted secrets. Started 2026-12-09, a second review merged the same day. This is a living document.
+**Status:** batches 1 and 2 done; next: batch 3, the LDAP settings page. Started 2026-12-09, a second review merged the same day. This is a living document.
 
 ## The goal
 
@@ -179,7 +179,7 @@ Other projects: NetBox, Nautobot and GitLab keep auth in config files. AWX (Djan
   - Before the update, make sure a superuser can log in without LDAP (`createsuperuser`, `changepassword`): the update logs every LDAP user out, and LDAP superusers have no local password.
   - After the update, enter the `.env` values there and tick the groups `AUTH_LDAP_MIRROR_GROUPS` named; local accounts work meanwhile.
   - Delete the LDAP lines from `.env`: the bind password is still there in plain text.
-  - The HR token is encrypted; a new `SECRET_KEY` needs the old one in `SECRET_KEY_FALLBACKS`.
+  - The `SECRET_KEY_FALLBACKS` line (batch 2) names the LDAP settings too.
 - **AGENTS.md:** propose to the user one line in › Architecture on `ldapadapter`'s contract, like `core`'s.
 - **DECISIONS.md:** retire this plan. Add the app decision; its contract stays in the app's docstring.
   - Replace the bullets on the group search in `.env`, on mirrored names, on `AUTH_LDAP_MIRROR_GROUPS` as `True`, and on the tests reading the `.env`.
@@ -206,10 +206,14 @@ Decide in the batch, ask when it is the user's call.
 
 - [x] **0.** This plan.
 - [x] **1.** LDAP support always installed.
-- [ ] **2.** Encrypted secrets.
+- [x] **2.** Encrypted secrets.
 - [ ] **3.** The LDAP settings page.
 - [ ] **4.** The LDAP groups list.
 - [ ] **5.** The Test button.
 - [ ] **6.** Wrap-up.
+
+## Decided during implementation
+
+- **Batch 2:** the NEWS line on the encrypted HR token and `SECRET_KEY_FALLBACKS` came with the batch, not with batch 6; the field lives in `dlcdb/core/models/fields.py` (`EncryptedTextField`, with `encrypt`/`decrypt` for the migration). Its warning goes through the module's logger, a child of `dlcdb`. The admin excludes the token (`exclude`) instead of keeping a form for it. `.env`'s template names `SECRET_KEY_FALLBACKS`.
 
 ## Findings on the way

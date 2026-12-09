@@ -22,6 +22,7 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST
 
 from dlcdb.core.utils.htmx import htmx_permission_required
@@ -236,6 +237,8 @@ def importer_detail(request, pk):
 LATEST_SYNC_RUNS = 5
 
 
+# Keeps the token out of error reports.
+@sensitive_post_parameters("api_token")
 @htmx_permission_required("dataexchange.view_udbsyncconfiguration")
 def hr_sync(request):
     """

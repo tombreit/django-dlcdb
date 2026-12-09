@@ -62,6 +62,15 @@ def test_the_stored_token_never_reaches_the_browser(login, perms):
     assert TOKEN not in login(*perms).get(URL).content.decode()
 
 
+@pytest.mark.usefixtures("stored_token")
+def test_the_admin_doesnt_show_the_token(admin_client):
+    config = UdbSyncConfiguration.load()
+
+    content = admin_client.get(reverse("admin:dataexchange_udbsyncconfiguration_change", args=[config.pk])).content
+
+    assert TOKEN not in content.decode()
+
+
 @pytest.mark.parametrize("stored", [True, False])
 def test_a_stored_token_shows_as_dots(request, login, stored):
     if stored:
