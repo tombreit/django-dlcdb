@@ -19,6 +19,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
 from dlcdb.journal.models import JournalEntry
+from dlcdb.ldapadapter.models import mirrored_group_ids
 
 from .forms import CustomUserCreationForm
 from .models import CustomUser
@@ -153,4 +154,8 @@ admin.site.unregister(DjangoGroup)
 
 @admin.register(Group)
 class GroupAdmin(BaseGroupAdmin):
-    pass
+    def get_readonly_fields(self, request, obj=None):
+        # LDAP finds a mirrored group by its name, as on the group page (GroupForm).
+        if obj is not None and obj.pk in mirrored_group_ids():
+            return ("name",)
+        return super().get_readonly_fields(request, obj)

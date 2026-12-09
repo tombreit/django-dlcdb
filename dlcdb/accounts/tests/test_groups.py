@@ -167,6 +167,18 @@ def test_ldap_keeps_the_name_and_members_of_a_mirrored_group(client, login, help
     assert "core.view_room" in _names(helpdesk)
 
 
+@pytest.mark.parametrize(("mirrored", "renamed"), [(True, False), (False, True)])
+def test_the_admin_keeps_the_name_of_a_mirrored_group(client, make_user, helpdesk, mirror, mirrored, renamed):
+    if mirrored:
+        mirror(helpdesk)
+    client.force_login(make_user("accounts.view_group", "accounts.change_group", is_staff=True))
+
+    client.post(reverse("admin:accounts_group_change", args=[helpdesk.pk]), {"name": "renamed"})
+
+    helpdesk.refresh_from_db()
+    assert (helpdesk.name == "renamed") is renamed
+
+
 @pytest.mark.parametrize("leave", ["the permission", "the group"])
 def test_no_one_locks_themselves_out(client, login, helpdesk, leave):
     """The editor's only way to change groups is this group: neither drop it nor leave."""
