@@ -6,7 +6,11 @@
 {% block title %}{% translate "LDAP groups" %}{% endblock title %}
 
 {% block body %}
-  <h1 class="mb-3">{% translate "LDAP groups" %}</h1>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="mb-0">{% translate "LDAP groups" %}</h1>
+    {% url 'accounts:groups' as groups_url %}
+    {% include "theme/includes/_back_link.html" with url=groups_url label=_("Back") extra_class="ms-auto" %}
+  </div>
 
   <p class="text-secondary">
     {% translate "Tick an LDAP group to mirror it: LDAP then sets the members of the DLCDB group of the same name at each login, and they get its permissions and tenants. A tick creates the group or takes over the one of that name; members join at their next login. An untick removes its LDAP accounts from the group at once; the group stays." %}

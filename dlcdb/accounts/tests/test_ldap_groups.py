@@ -71,6 +71,14 @@ def test_with_ldap_off_the_list_doesnt_search_and_nothing_is_ticked(client, logi
     assert not Group.objects.filter(name="helpdesk").exists()
 
 
+def test_the_list_leads_back_to_the_groups(client, login, search):
+    login(*RIGHTS)
+
+    response = client.get(reverse("accounts:ldap_groups"))
+
+    assert f'<a href="{reverse("accounts:groups")}" class="btn btn-outline-secondary ms-auto">' in response.text
+
+
 def test_the_list_shows_what_the_search_finds_and_the_mirrored_groups_it_doesnt(client, login, ldap_on, search):
     helpdesk = Group.objects.create(name="Helpdesk")
     gone = Group.objects.create(name="gone")
