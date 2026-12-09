@@ -18,6 +18,7 @@ from django.utils import translation
 from dlcdb.accounts.models import CustomUser
 from dlcdb.core.models import Device
 from dlcdb.dataexchange.models import ImporterList
+from dlcdb.journal.models import JournalEntry
 from dlcdb.tenants.models import Tenant
 
 TEST_DATA_DIR = Path("dlcdb/dataexchange/tests/test_data")
@@ -115,7 +116,6 @@ def test_confirm_writes_devices_and_persists_report(superuser_client, tenant):
     importer_list.refresh_from_db()
     assert importer_list.status == "success"
     assert "created" in importer_list.summary
-    assert importer_list.messages
 
 
 def test_double_confirm_is_rejected(superuser_client, tenant):
@@ -143,10 +143,9 @@ def test_missing_columns_show_form_error_and_record_failed_attempt(superuser_cli
     assert "Missing column(s):" in response.content.decode()
     assert Device.objects.count() == 0
 
-    # The failed attempt is part of the import history.
-    importer_list = ImporterList.objects.get()
-    assert importer_list.status == "error"
-    assert "Missing column(s):" in importer_list.messages
+    # The failed attempt is part of the import history, its reason in the journal.
+    assert ImporterList.objects.get().status == "error"
+    assert "Missing column(s):" in JournalEntry.objects.get(source="dataexchange.import").body
 
 
 def test_wrong_date_format_is_shown_as_a_named_row_error(superuser_client, tenant):
@@ -173,10 +172,9 @@ def test_wrong_date_format_is_shown_as_a_named_row_error(superuser_client, tenan
     assert response.context["report"]["has_errors"] is True
     assert "disabled" in content
 
-    # The failed attempt is part of the import history, with its per-row reason.
-    importer_list = ImporterList.objects.get()
-    assert importer_list.status == "error"
-    assert "PURCHASE_DATE" in importer_list.messages
+    # The failed attempt is part of the import history, its per-row reason in the journal.
+    assert ImporterList.objects.get().status == "error"
+    assert "PURCHASE_DATE" in JournalEntry.objects.get(source="dataexchange.import").body
     assert Device.objects.count() == 0
 
 

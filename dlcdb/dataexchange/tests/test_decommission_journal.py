@@ -44,8 +44,8 @@ def test_admin_decommissioning_adds_one_entry(client, tenant, join_tenant, media
     entry = JournalEntry.objects.get(source="dataexchange.decommission")
     assert entry.event == "decommissioned"
     assert entry.level == Level.SUCCESS
-    assert entry.summary == remover_list.summary
-    assert entry.body == remover_list.messages
+    assert entry.summary == "1 removed"
+    assert "EDV_ID=REM-1" in entry.body
     assert entry.user == admin
     assert entry.tenant is None
     assert entry.content_object == remover_list

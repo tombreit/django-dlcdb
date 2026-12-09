@@ -11,22 +11,20 @@ from django.urls import reverse
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
-from dlcdb.journal.models import JournalEntry
-
 from ..core.models.abstracts import AuditBaseModel, SingletonBaseModel
 from ..core.models.fields import EncryptedTextField
 
 
-class OperationLogBase(AuditBaseModel):
-    """Shared persistence for an operation's result log.
+class ImporterList(AuditBaseModel):
+    """
+    One uploaded import file. Its log is the journal entries of its attempts
+    (``importer.JOURNAL_SOURCE``).
 
-    Holds the human-readable per-row log produced by ``OperationReport`` plus a
-    severity and a one-line counts summary, so any import/sync workflow can store
-    its outcome the same way (see ``OperationReport.persist``).
-
-    The audit ``user``/``username`` is whoever uploaded the file: they own the
-    run, so it is stamped once on creation and never overwritten later (e.g. by
-    the confirm step).
+    ``status`` and ``summary`` are the latest attempt's outcome: the confirm
+    guard reads the status, and both outlive the journal's cleanup. The audit
+    ``user``/``username`` is whoever uploaded the file: they own the import, so
+    it is stamped once on creation and never overwritten later (e.g. by the
+    confirm step).
     """
 
     class Status(models.TextChoices):
@@ -45,45 +43,6 @@ class OperationLogBase(AuditBaseModel):
         blank=True,
         verbose_name="Zusammenfassung",
     )
-    messages = models.TextField(
-        blank=True,
-        editable=False,
-        verbose_name="DLCDB-Ausgaben",
-    )
-
-    class Meta:
-        abstract = True
-        ordering = ["-created_at"]
-
-    def write_journal(self, *, event, user):
-        """
-        Copy the stored outcome into the journal, verbatim, as one entry.
-
-        The row keeps only the latest attempt; the journal gets every one.
-        ``user`` is whoever caused this event, not necessarily the row's user
-        (the uploader): confirming an import is an event of its own.
-        """
-        return JournalEntry.objects.log(
-            source=self.journal_source,
-            event=event,
-            level=JOURNAL_LEVELS.get(self.status, JournalEntry.Level.INFO),
-            summary=self.summary,
-            body=self.messages,
-            user=user,
-            subject=self,
-        )
-
-
-# OperationLogBase.Status -> JournalEntry.Level; an empty status (never confirmed) is INFO.
-JOURNAL_LEVELS = {
-    OperationLogBase.Status.SUCCESS: JournalEntry.Level.SUCCESS,
-    OperationLogBase.Status.WARNING: JournalEntry.Level.WARNING,
-    OperationLogBase.Status.ERROR: JournalEntry.Level.ERROR,
-}
-
-
-class ImporterList(OperationLogBase):
-    journal_source = "dataexchange.import"
 
     VALID_COL_HEADERS = [
         "SAP_ID",
@@ -173,8 +132,11 @@ class ImporterList(OperationLogBase):
         return reverse("dataexchange:importer_detail", args=[self.pk])
 
 
-class RemoverList(OperationLogBase):
-    journal_source = "dataexchange.decommission"
+class RemoverList(AuditBaseModel):
+    """
+    One uploaded decommissioning file. Its log is the journal entry of its run
+    (``remover.JOURNAL_SOURCE``); the audit user is whoever uploaded it.
+    """
 
     VALID_COL_HEADERS = [
         "SAP_ID",

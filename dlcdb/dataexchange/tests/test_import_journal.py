@@ -59,7 +59,7 @@ def test_written_import_adds_one_entry(tenant, importer):
     assert entry.event == "imported"
     assert entry.level == Level.SUCCESS
     assert entry.summary == importer_list.summary
-    assert entry.body == importer_list.messages
+    assert "NTB1282" in entry.body
     assert entry.user == importer
     assert entry.tenant == tenant
     assert entry.content_object == importer_list

@@ -34,10 +34,9 @@ from django.utils.timezone import localtime, now
 from dlcdb.core.models import OrganizationalPosition, OrganizationalUnit, Person, Record, Room
 from dlcdb.core.utils.helpers import delete_photo_file, save_base64img_as_fileimg
 from dlcdb.journal.cleanup import collapse_repeat
-from dlcdb.journal.models import JournalEntry
 from dlcdb.theme.similar import comparable_name
 
-from .models import JOURNAL_LEVELS, UdbSyncConfiguration
+from .models import UdbSyncConfiguration
 from .reporting import OperationReport, Outcome
 
 logger = logging.getLogger(__name__)
@@ -271,16 +270,7 @@ def _journal_run(report, *, event):
     144 quiet runs of a day leave two entries, and a missing room or a failing
     contract shows when it was first seen and that it still is.
     """
-    unchanged = all(row.outcome is Outcome.UNCHANGED for row in report.rows)
-    entry = JournalEntry.objects.log(
-        source=JOURNAL_SOURCE,
-        event=event,
-        level=JournalEntry.Level.INFO if unchanged else JOURNAL_LEVELS.get(report.level, JournalEntry.Level.INFO),
-        summary=report.counts_summary(),
-        # Unchanged rows without a note only with DEBUG, like an import's log.
-        body=report.detailed(verbose=settings.DEBUG),
-    )
-    collapse_repeat(entry)
+    collapse_repeat(report.journal(source=JOURNAL_SOURCE, event=event))
 
 
 def _fetch_contracts(url_request):

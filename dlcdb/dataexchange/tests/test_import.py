@@ -410,7 +410,6 @@ def test_run_device_import_write_persists_report_and_links_devices(tenant, impor
     importer_list.refresh_from_db()
     assert importer_list.status == "success"
     assert importer_list.summary == report.counts_summary()
-    assert importer_list.messages
 
     device = Device.objects.get(edv_id="NTB1282")
     assert device.is_imported is True
@@ -491,8 +490,7 @@ def test_run_device_import_marks_failed_attempt_on_log_row(tenant, import_user):
 
     importer_list.refresh_from_db()
     assert importer_list.status == "error"
-    assert "Missing column(s):" in importer_list.messages
-    assert importer_list.summary
+    assert "Missing column(s):" in importer_list.summary
 
 
 @pytest.mark.django_db

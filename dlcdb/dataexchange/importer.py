@@ -21,6 +21,7 @@ from django.utils.translation import gettext as _
 
 from dlcdb.core.models import Device, Record
 from dlcdb.core.utils.helpers import rollback_atomic
+from dlcdb.journal.models import JournalEntry
 
 from .fields import create_fk_objs, set_date_field, set_datetime_field, set_fk_field
 from .models import ImporterList
@@ -30,6 +31,9 @@ from .sap_converter import convert_raw_sap_export
 from .validators import validate_column_headers
 
 logger = logging.getLogger(__name__)
+
+# An import's log is the journal entries of its attempts.
+JOURNAL_SOURCE = "dataexchange.import"
 
 
 TRUE_VALUES = ("yes", "ja", "true", "1")
@@ -369,11 +373,11 @@ def run_device_import(*, file, tenant, import_format, user, importer_list=None, 
 
     Runs import_data() against ImporterList.VALID_COL_HEADERS. When write=True
     and an ImporterList instance is given, created devices are linked to it and
-    the report is persisted on it. A failed attempt is part of the import
-    history too: it is recorded on the given ImporterList row (status "error"
-    plus the error text in the log) before the exception is re-raised.
+    its status and summary are set. A failed attempt is part of the import
+    history too: the given ImporterList row gets status "error" before the
+    exception is re-raised.
 
-    Every outcome stored on the row also becomes a journal entry naming
+    Every outcome set on the row is also journaled, with its log, naming
     ``user``, whoever runs this import.
     """
     try:
@@ -393,17 +397,28 @@ def run_device_import(*, file, tenant, import_format, user, importer_list=None, 
             error_text = import_error_message(error)
             importer_list.status = ImporterList.Status.ERROR
             importer_list.summary = error_text[:255]
-            importer_list.messages = f"{'Import' if write else 'Import check (dry run)'} failed: {error_text}"
             importer_list.save()
-            importer_list.write_journal(event="failed" if write else "dry_run_failed", user=user)
+            JournalEntry.objects.log(
+                source=JOURNAL_SOURCE,
+                event="failed" if write else "dry_run_failed",
+                level=JournalEntry.Level.ERROR,
+                summary=error_text,
+                body=f"{'Import' if write else 'Import check (dry run)'} failed: {error_text}",
+                user=user,
+                subject=importer_list,
+            )
         raise
 
     if importer_list is not None and (write or report.counts[Outcome.ERROR]):
         # A dry run that found bad rows is a failed attempt too, and belongs in the
         # import history with its per-row reasons -- otherwise the audit row keeps
         # an empty status and the user loses the detail on the next upload.
-        report.persist(importer_list)
-        importer_list.write_journal(event="imported" if write else "dry_run_failed", user=user)
+        importer_list.status = report.level
+        importer_list.summary = report.counts_summary()
+        importer_list.save()
+        report.journal(
+            source=JOURNAL_SOURCE, event="imported" if write else "dry_run_failed", user=user, subject=importer_list
+        )
     return report
 
 

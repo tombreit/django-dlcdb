@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 """
-Unified per-row result reporting for the import and decommissioning workflows.
+Unified per-row result reporting for the import, decommissioning and HR sync
+workflows.
 
-A single ``OperationReport`` collects one ``RowResult`` per CSV row. It renders a
-short, severity-aware summary for Django toast messages (``short_html``) and a
-detailed plaintext log for the stored ``messages`` field (``detailed``).
+A single ``OperationReport`` collects one ``RowResult`` per CSV row or contract.
+It renders a short, severity-aware summary for Django toast messages
+(``short_html``) and is journaled as one entry, with a detailed plaintext log as
+its details (``journal``, ``detailed``).
 """
 
 from dataclasses import dataclass, field
@@ -17,6 +19,8 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.html import format_html
 
+from dlcdb.journal.models import JournalEntry
+
 
 class Outcome(str, Enum):
     CREATED = "CREATED"
@@ -25,6 +29,14 @@ class Outcome(str, Enum):
     SKIPPED = "SKIPPED"
     REMOVED = "REMOVED"
     ERROR = "ERROR"
+
+
+# OperationReport.level -> JournalEntry.Level
+JOURNAL_LEVELS = {
+    "success": JournalEntry.Level.SUCCESS,
+    "warning": JournalEntry.Level.WARNING,
+    "error": JournalEntry.Level.ERROR,
+}
 
 
 @dataclass
@@ -79,14 +91,14 @@ class OperationReport:
     def short_html(self):
         prefix = "Dry run — " if self.dry_run else ""
         return format_html(
-            "{}{}: {}.<br>See the saved log for per-row details.",
+            "{}{}: {}.<br>Per-row details are in the journal.",
             prefix,
             self.operation,
             self.counts_summary(),
         )
 
     def detailed(self, *, verbose=True):
-        """Plaintext log for the stored ``messages`` field.
+        """Plaintext log for the journal entry's details.
 
         The counts line always reflects every row (so totals stay honest). When
         ``verbose`` is False, UNCHANGED rows are left out of the per-row listing
@@ -106,17 +118,19 @@ class OperationReport:
             lines.append(f"[row {row.row}] {row.identifier}  {row.outcome.value}{detail}")
         return "\n".join(lines)
 
-    def persist(self, log_entry):
-        """Store this report on a log model instance and save it.
-
-        ``log_entry`` is any model with a ``messages`` field (and optionally
-        ``status``/``summary``), e.g. an ``OperationLogBase`` subclass. Returns the
-        saved instance. Per-row detail is verbose only when ``settings.DEBUG``.
+    def journal(self, *, source, event, user=None, subject=None):
         """
-        log_entry.messages = self.detailed(verbose=settings.DEBUG)
-        if hasattr(log_entry, "status"):
-            log_entry.status = self.level
-        if hasattr(log_entry, "summary"):
-            log_entry.summary = self.counts_summary()
-        log_entry.save()
-        return log_entry
+        Journal this report as one entry and return it: the counts as summary,
+        the per-row log as details (verbose only with ``settings.DEBUG``). A
+        report in which nothing changed is INFO, below the ones that did.
+        """
+        unchanged = all(row.outcome is Outcome.UNCHANGED for row in self.rows)
+        return JournalEntry.objects.log(
+            source=source,
+            event=event,
+            level=JournalEntry.Level.INFO if unchanged else JOURNAL_LEVELS[self.level],
+            summary=self.counts_summary(),
+            body=self.detailed(verbose=settings.DEBUG),
+            user=user,
+            subject=subject,
+        )

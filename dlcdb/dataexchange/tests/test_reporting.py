@@ -70,7 +70,7 @@ def test_detailed_and_short_html_content():
 
     short = report.short_html()
     assert "1 created" in short and "1 skipped" in short
-    assert "See the saved log" in short
+    assert "Per-row details are in the journal" in short
 
 
 def test_detailed_verbose_controls_unchanged_rows():

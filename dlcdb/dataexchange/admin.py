@@ -12,7 +12,7 @@ from .csv_export import EXPORT_RELATIONS, csv_response
 from .forms import ImporterAdminForm, RemoverListAdminForm
 from .importer import IMPORT_ERRORS, import_error_message, run_device_import
 from .models import ImporterList, RemoverList, UdbSyncConfiguration
-from .remover import set_removed_record
+from .remover import JOURNAL_SOURCE, set_removed_record
 
 
 class ExportCsvMixin:
@@ -78,7 +78,6 @@ class ImporterListAdmin(TenantScopedAdmin):
             {
                 "classes": ("collapse",),
                 "fields": (
-                    "messages",
                     "username",
                     "created_at",
                     "modified_at",
@@ -88,7 +87,6 @@ class ImporterListAdmin(TenantScopedAdmin):
     )
 
     readonly_fields = (
-        "messages",
         "username",
         "created_at",
         "modified_at",
@@ -116,7 +114,7 @@ class ImporterListAdmin(TenantScopedAdmin):
 
     def save_model(self, request, obj, form, change):
         if not change:
-            # The uploader owns the run; see OperationLogBase.
+            # The uploader owns the import; see ImporterList.
             obj.stamp_user(request.user)
         super().save_model(request, obj, form, change)
 
@@ -174,14 +172,12 @@ class RemoverListAdmin(admin.ModelAdmin):
     fields = (
         "file",
         "note",
-        "messages",
         "username",
         "created_at",
         "modified_at",
     )
 
     readonly_fields = (
-        "messages",
         "username",
         "created_at",
         "modified_at",
@@ -209,7 +205,7 @@ class RemoverListAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         if not change:
-            # The uploader owns the run; see OperationLogBase.
+            # The uploader owns the decommissioning.
             obj.stamp_user(request.user)
         super().save_model(request, obj, form, change)
 
@@ -221,8 +217,7 @@ class RemoverListAdmin(admin.ModelAdmin):
                 username=request.user.username,
                 write=True,
             )
-        report.persist(obj)
         # Without a tenant, like the decommissioning list itself: one file may
         # cover devices of several of the uploader's tenants.
-        obj.write_journal(event="decommissioned", user=request.user)
+        report.journal(source=JOURNAL_SOURCE, event="decommissioned", user=request.user, subject=obj)
         getattr(messages, report.level)(request, report.short_html())

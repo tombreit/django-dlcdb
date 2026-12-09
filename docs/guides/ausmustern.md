@@ -25,6 +25,6 @@ Sollen viele Devices auf einmal entfernt/ausgemustert werden:
   * *Hinweis:* Eine existierende CSV-Removal-Datei nutzen und mit neuen Daten füllen.
 * Die CSV-Datei wird unter *Einstellungen › Bulk-Ausmusterung* (Django-Admin) hochgeladen. Die DLCDB liest die Datei ein und führt die entsprechende Aktion (Record auf "ENTFERNT" setzen) für alle Devices aus.
   * Gefunden werden nur Devices der eigenen [Mandanten](berechtigungen.md#mandanten); jedes andere Device gilt als nicht vorhanden.
-* Die DLCDB gibt eine Zusammenfassung der Vorgänge aus.
+* Die DLCDB gibt eine Zusammenfassung der Vorgänge aus; was mit jeder Zeile geschah, steht im *Journal* (Quelle `dataexchange.decommission`).
 
 Bereits ausgemusterte Geräte listet *Hauptmenü › Geräte* mit dem Filter *Status: Entfernt*, mit ihrem Verbleib; die Suche findet auch den Freitext, der CSV-Export enthält beides. *Entfernt* ist standardmäßig ein Endzustand, siehe [Ausmusterung rückgängig machen](berechtigungen.md#statuswechsel).

@@ -25,6 +25,9 @@ from .validators import validate_column_headers
 
 logger = logging.getLogger(__name__)
 
+# A decommissioning's log is the journal entry of its run.
+JOURNAL_SOURCE = "dataexchange.decommission"
+
 
 def set_removed_record(csvfile, *, tenants, username=None, write=False):
     """
