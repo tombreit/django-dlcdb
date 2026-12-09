@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:26+0100\n"
+"POT-Creation-Date: 2026-12-09 19:01+0100\n"
 "PO-Revision-Date: 2026-11-19 22:23+0100\n"
 "Last-Translator: Thomas Breitner <t.breitner@mpicc.de>\n"
 "Language-Team: \n"
@@ -95,7 +95,8 @@ msgstr "Jeder Status..."
 #: dlcdb/accounts/filters.py:24
 #: dlcdb/accounts/templates/accounts/groups/detail.html:22
 #: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:18
-#: dlcdb/accounts/templates/accounts/groups/index.html:29
+#: dlcdb/accounts/templates/accounts/groups/index.html:34
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:32
 #: dlcdb/tenants/templates/tenants/index.html:55
 msgid "Group"
 msgstr "Gruppe"
@@ -115,31 +116,24 @@ msgstr "Email"
 msgid "Last login"
 msgstr "Letzter Login"
 
-#: dlcdb/accounts/forms.py:40 dlcdb/accounts/forms.py:41
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:82
-#: dlcdb/accounts/templates/accounts/groups/index.html:31
+#: dlcdb/accounts/forms.py:41 dlcdb/accounts/forms.py:42
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:89
+#: dlcdb/accounts/templates/accounts/groups/index.html:36
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:33
 msgid "Members"
 msgstr "Mitglieder"
 
-#: dlcdb/accounts/forms.py:41 dlcdb/accounts/navigation.py:11
+#: dlcdb/accounts/forms.py:42 dlcdb/accounts/navigation.py:11
 #: dlcdb/accounts/templates/accounts/users/index.html:6
 #: dlcdb/accounts/templates/accounts/users/index.html:7
 msgid "Users"
 msgstr "Benutzer"
 
-#: dlcdb/accounts/forms.py:81
+#: dlcdb/accounts/forms.py:82
 msgid "LDAP finds this group by its name, so it keeps it."
 msgstr "LDAP findet diese Gruppe über ihren Namen, daher behält sie ihn."
 
-#: dlcdb/accounts/forms.py:84
-msgid ""
-"For an LDAP group, its exact name: LDAP then sets its members at their next "
-"login."
-msgstr ""
-"Für eine LDAP-Gruppe ihr exakter Name: LDAP setzt dann ihre Mitglieder bei "
-"deren nächstem Login."
-
-#: dlcdb/accounts/forms.py:106
+#: dlcdb/accounts/forms.py:103
 msgid ""
 "You would lose the permission to change groups. Keep it in this group, or "
 "get it through another group first."
@@ -147,11 +141,11 @@ msgstr ""
 "Sie würden die Berechtigung verlieren, Gruppen zu ändern. Behalten Sie sie "
 "in dieser Gruppe, oder erhalten Sie sie zuerst über eine andere Gruppe."
 
-#: dlcdb/accounts/forms.py:136
+#: dlcdb/accounts/forms.py:133
 msgid "Email or username"
 msgstr "Email oder Benutzername"
 
-#: dlcdb/accounts/forms.py:141
+#: dlcdb/accounts/forms.py:138
 msgid ""
 "Please enter a correct email address or username and password. Note that "
 "both fields may be case-sensitive."
@@ -186,19 +180,19 @@ msgstr ""
 "Organisationseinheiten und Positionen, der Kleinkram-Katalog, die Mandanten "
 "und das Journal. Nicht Benutzer und Gruppen."
 
-#: dlcdb/accounts/models.py:45
+#: dlcdb/accounts/models.py:44
 msgid "The Email must be set"
 msgstr "Email muss angegeben sein"
 
-#: dlcdb/accounts/models.py:61
+#: dlcdb/accounts/models.py:60
 msgid "Superuser must have is_staff=True."
 msgstr "Superuser muss is_staff=True haben."
 
-#: dlcdb/accounts/models.py:63
+#: dlcdb/accounts/models.py:62
 msgid "Superuser must have is_superuser=True."
 msgstr "Superuser muss is_superuser=True haben."
 
-#: dlcdb/accounts/models.py:69
+#: dlcdb/accounts/models.py:68
 msgid "email address"
 msgstr "Email-Adresse"
 
@@ -353,21 +347,13 @@ msgstr[1] ""
 "Ihre %(counter)s aktiven Mitglieder verlieren die Berechtigungen und "
 "Mandanten, die die Gruppe vergibt."
 
-#: dlcdb/accounts/templates/accounts/groups/delete.html:21
-msgid ""
-"LDAP creates the group again at the next login of one of its members, "
-"without permissions or tenants."
-msgstr ""
-"LDAP legt die Gruppe beim nächsten Login eines ihrer Mitglieder wieder an, "
-"ohne Berechtigungen und Mandanten."
-
-#: dlcdb/accounts/templates/accounts/groups/delete.html:27
+#: dlcdb/accounts/templates/accounts/groups/delete.html:24
 #: dlcdb/tenants/templates/tenants/delete.html:21
 #: dlcdb/theme/templates/theme/viewsets/confirm_delete.html:62
 msgid "Yes, delete"
 msgstr "Ja, löschen"
 
-#: dlcdb/accounts/templates/accounts/groups/delete.html:29
+#: dlcdb/accounts/templates/accounts/groups/delete.html:26
 #: dlcdb/assets/templates/assets/records/detail.html:321
 #: dlcdb/dataexchange/templates/dataexchange/import_preview.html:80
 #: dlcdb/journal/templates/journal/cleanup.html:90
@@ -382,7 +368,7 @@ msgstr "Abbrechen"
 
 #: dlcdb/accounts/templates/accounts/groups/detail.html:7
 #: dlcdb/accounts/templates/accounts/groups/detail.html:19
-#: dlcdb/accounts/templates/accounts/groups/index.html:14
+#: dlcdb/accounts/templates/accounts/groups/index.html:19
 msgid "New group"
 msgstr "Neue Gruppe"
 
@@ -409,24 +395,48 @@ msgstr ""
 msgid "Tick the permissions of “%(profile)s”"
 msgstr "Berechtigungen von “%(profile)s” ankreuzen"
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:30
-#: dlcdb/accounts/templates/accounts/groups/index.html:30
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:26
+msgid ""
+"For an LDAP group, tick it on the LDAP groups list instead: that creates the "
+"group, and LDAP sets its members."
+msgstr "Eine LDAP-Gruppe stattdessen auf der Liste der LDAP-Gruppen ankreuzen: Das legt die Gruppe an, und LDAP setzt ihre Mitglieder."
+
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:28
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:97
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:111
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:138
+#: dlcdb/theme/templates/theme/widgets/tom_select.html:20
+#: dlcdb/theme/templates/theme/widgets/tom_select.html:29
+msgid "Discard your unsaved changes and leave this form?"
+msgstr "Änderungen verwerfen und Formular verlassen?"
+
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:28
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:97
+#: dlcdb/accounts/templates/accounts/groups/index.html:15
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:6
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:9
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:40
+msgid "LDAP groups"
+msgstr "LDAP-Gruppen"
+
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:37
+#: dlcdb/accounts/templates/accounts/groups/index.html:35
 msgid "Permissions"
 msgstr "Berechtigungen"
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:34
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:41
 msgid "Add, change and delete include view: saving ticks it."
 msgstr ""
 "Hinzufügen, Ändern und Löschen schließen Ansehen ein: Speichern kreuzt es an."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:67
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:74
 #, python-format
 msgid "%(counter)s other permission"
 msgid_plural "%(counter)s other permissions"
 msgstr[0] "%(counter)s weitere Berechtigung"
 msgstr[1] "%(counter)s weitere Berechtigungen"
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:69
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:76
 msgid ""
 "The group also has these. No page of DLCDB checks them, only the Django "
 "admin may; saving keeps them."
@@ -434,16 +444,16 @@ msgstr ""
 "Die Gruppe hat auch diese. Keine Seite der DLCDB prüft sie, höchstens der "
 "Django-Admin; Speichern behält sie."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:87
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:95
 #: dlcdb/accounts/templates/accounts/groups/includes/_ldap_badge.html:5
 msgid "LDAP sets the members of this group at each login."
 msgstr "LDAP setzt die Mitglieder dieser Gruppe bei jedem Login."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:89
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:101
 msgid "You may view the members but do not have permission to change them."
 msgstr "Sie dürfen die Mitglieder ansehen, aber nicht ändern."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:91
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:103
 msgid ""
 "Superusers, too, see devices only through their groups: add yourself to see "
 "the devices of its tenants."
@@ -451,26 +461,20 @@ msgstr ""
 "Auch Superuser sehen Geräte nur über ihre Gruppen: Nehmen Sie sich auf, um "
 "die Geräte ihrer Mandanten zu sehen."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:95
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:107
 msgid "Active users only; deactivated members stay members."
 msgstr "Nur aktive Benutzer; deaktivierte Mitglieder bleiben Mitglieder."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:99
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:126
-#: dlcdb/theme/templates/theme/widgets/tom_select.html:20
-#: dlcdb/theme/templates/theme/widgets/tom_select.html:29
-msgid "Discard your unsaved changes and leave this form?"
-msgstr "Änderungen verwerfen und Formular verlassen?"
-
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:100
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:112
 #: dlcdb/accounts/templates/accounts/users/add.html:6
 #: dlcdb/accounts/templates/accounts/users/add.html:10
 #: dlcdb/accounts/templates/accounts/users/index.html:13
 msgid "New user"
 msgstr "Neuer Benutzer"
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:110
-#: dlcdb/accounts/templates/accounts/groups/index.html:32
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:122
+#: dlcdb/accounts/templates/accounts/groups/index.html:37
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:34
 #: dlcdb/accounts/templates/accounts/users/detail.html:120
 #: dlcdb/tenants/apps.py:12 dlcdb/tenants/models.py:59
 #: dlcdb/tenants/navigation.py:11
@@ -480,15 +484,15 @@ msgstr "Neuer Benutzer"
 msgid "Tenants"
 msgstr "Mandanten"
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:114
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:126
 msgid "Members see the devices of these tenants."
 msgstr "Mitglieder sehen die Geräte dieser Mandanten."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:119
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:131
 msgid "Members see no devices through this group."
 msgstr "Mitglieder sehen über diese Gruppe keine Geräte."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:123
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:135
 msgid ""
 "Which group sees which tenant is set in the tenant matrix, under Settings › "
 "Tenants."
@@ -496,12 +500,12 @@ msgstr ""
 "Welche Gruppe welchen Mandanten sieht, wird unter Einstellungen › Mandanten "
 "festgelegt."
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:126
-#: dlcdb/theme/context_processors.py:377 dlcdb/theme/context_processors.py:399
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:138
+#: dlcdb/theme/context_processors.py:381 dlcdb/theme/context_processors.py:403
 msgid "Assign groups to tenants?"
 msgstr "Gruppen Mandanten zuordnen?"
 
-#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:129
+#: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:141
 #: dlcdb/tenants/templates/tenants/index.html:36
 msgid ""
 "Permissions are not per tenant: what users may do through any of their "
@@ -519,7 +523,7 @@ msgstr ""
 msgid "Groups"
 msgstr "Gruppen"
 
-#: dlcdb/accounts/templates/accounts/groups/index.html:21
+#: dlcdb/accounts/templates/accounts/groups/index.html:26
 msgid ""
 "A group's permissions decide what its members may do; its tenants decide "
 "whose devices they see."
@@ -527,7 +531,8 @@ msgstr ""
 "Die Berechtigungen einer Gruppe bestimmen, was ihre Mitglieder dürfen, ihre "
 "Mandanten, wessen Geräte sie sehen."
 
-#: dlcdb/accounts/templates/accounts/groups/index.html:31
+#: dlcdb/accounts/templates/accounts/groups/index.html:36
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:33
 #: dlcdb/tenants/templates/tenants/detail.html:53
 #: dlcdb/tenants/templates/tenants/index.html:88
 #: dlcdb/tenants/templates/tenants/index.html:98
@@ -535,9 +540,81 @@ msgid "Active user accounts; with LDAP as of each user's last login"
 msgstr ""
 "Aktive Benutzerkonten; bei LDAP mit Stand der jeweils letzten Anmeldung"
 
-#: dlcdb/accounts/templates/accounts/groups/index.html:60
+#: dlcdb/accounts/templates/accounts/groups/index.html:65
 msgid "No groups yet."
 msgstr "Noch keine Gruppen."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:12
+msgid ""
+"Tick an LDAP group to mirror it: LDAP then sets the members of the DLCDB "
+"group of the same name at each login, and they get its permissions and "
+"tenants. A tick creates the group or takes over the one of that name; "
+"members join at their next login. An untick removes its LDAP accounts from "
+"the group at once; the group stays."
+msgstr "Kreuzen Sie eine LDAP-Gruppe an, um sie zu spiegeln: LDAP setzt dann bei jedem Login die Mitglieder der gleichnamigen DLCDB-Gruppe, und sie erhalten deren Berechtigungen und Mandanten. Ein Haken legt die Gruppe an oder übernimmt die gleichnamige; Mitglieder kommen bei ihrem nächsten Login hinzu. Ein entfernter Haken nimmt die LDAP-Konten sofort aus der Gruppe; die Gruppe bleibt."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:16
+msgid "LDAP is off: it is switched on under Settings › LDAP."
+msgstr "LDAP ist ausgeschaltet: Eingeschaltet wird es unter Einstellungen › LDAP."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:22
+msgid "Listed are the mirrored groups only."
+msgstr "Aufgeführt sind nur die gespiegelten Gruppen."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:31
+msgid "Mirrored"
+msgstr "Gespiegelt"
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:48
+#, python-format
+msgid "Mirror LDAP group %(group)s"
+msgstr "LDAP-Gruppe %(group)s spiegeln"
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:54
+#, python-format
+msgid ""
+"Let LDAP set the members of group “%(group)s”? They join or leave at their "
+"next login."
+msgstr "Die Mitglieder der Gruppe “%(group)s” von LDAP setzen lassen? Sie kommen hinzu oder gehen bei ihrem nächsten Login."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:54
+#, python-format
+msgid "These accounts log in with a password and stay members: %(accounts)s."
+msgstr "Diese Konten melden sich mit Passwort an und bleiben Mitglieder: %(accounts)s."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:56
+#, python-format
+msgid ""
+"Create group “%(group)s” and let LDAP set its members? They join at their "
+"next login."
+msgstr "Gruppe “%(group)s” anlegen und ihre Mitglieder von LDAP setzen lassen? Sie kommen bei ihrem nächsten Login hinzu."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:58
+#, python-format
+msgid ""
+"Stop mirroring group “%(group)s”? Its LDAP accounts leave it now; accounts "
+"with a password stay."
+msgstr "Die Gruppe “%(group)s” nicht mehr spiegeln? Die LDAP-Konten verlassen sie sofort; Konten mit Passwort bleiben."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:60
+msgid "A group name has at most 150 characters."
+msgstr "Ein Gruppenname hat höchstens 150 Zeichen."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:70
+msgid ""
+"The group search doesn't find it: its LDAP accounts leave the group at their "
+"next login."
+msgstr "Die Gruppensuche findet sie nicht: Die LDAP-Konten verlassen die Gruppe bei ihrem nächsten Login."
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:70
+msgid "Not found in LDAP"
+msgstr "In LDAP nicht gefunden"
+
+#: dlcdb/accounts/templates/accounts/groups/ldap.html:89
+msgid ""
+"The group search finds no groups: check the groups DN and the group filter "
+"under Settings › LDAP."
+msgstr "Die Gruppensuche findet keine Gruppen: Prüfen Sie Gruppen-DN und Gruppenfilter unter Einstellungen › LDAP."
 
 #: dlcdb/accounts/templates/accounts/logout.html:29
 msgid "Thanks for spending some quality time with the web site today."
@@ -743,66 +820,86 @@ msgstr ""
 msgid "Set password"
 msgstr "Passwort setzen"
 
-#: dlcdb/accounts/views_groups.py:78
+#: dlcdb/accounts/views_groups.py:84
 #, python-brace-format
 msgid "Group “{group}” was created."
 msgstr "Gruppe “{group}” wurde hinzugefügt."
 
-#: dlcdb/accounts/views_groups.py:78
+#: dlcdb/accounts/views_groups.py:84
 #, python-brace-format
 msgid "Group “{group}” was updated."
 msgstr "Gruppe “{group}” wurde geändert."
 
-#: dlcdb/accounts/views_groups.py:91
+#: dlcdb/accounts/views_groups.py:97
 msgid "Create group"
 msgstr "Gruppe hinzufügen"
 
-#: dlcdb/accounts/views_groups.py:123
+#: dlcdb/accounts/views_groups.py:130
 msgid "You cannot delete this group: it is your only way to change groups."
 msgstr ""
 "Sie können diese Gruppe nicht löschen: Nur über sie dürfen Sie Gruppen "
 "ändern."
 
-#: dlcdb/accounts/views_groups.py:130
+#: dlcdb/accounts/views_groups.py:137
 #, python-format
 msgid "Group “%(group)s” was deleted."
 msgstr "Gruppe “%(group)s” wurde gelöscht."
 
-#: dlcdb/accounts/views_users.py:51
+#: dlcdb/accounts/views_ldap_groups.py:99
+msgid "LDAP is off."
+msgstr "LDAP ist ausgeschaltet."
+
+#: dlcdb/accounts/views_ldap_groups.py:122
+#, python-brace-format
+msgid "LDAP sets the members of group “{group}” from their next login on."
+msgstr "LDAP setzt die Mitglieder der Gruppe “{group}” ab deren nächstem Login."
+
+#: dlcdb/accounts/views_ldap_groups.py:131
+msgid "You cannot untick this group: it is your only way to change groups."
+msgstr "Sie können den Haken dieser Gruppe nicht entfernen: Nur über sie dürfen Sie Gruppen ändern."
+
+#: dlcdb/accounts/views_ldap_groups.py:143
+#, python-brace-format
+msgid ""
+"LDAP no longer sets the members of group “{group}”: its LDAP accounts left "
+"it."
+msgstr "LDAP setzt die Mitglieder der Gruppe “{group}” nicht mehr: Die LDAP-Konten wurden aus ihr entfernt."
+
+#: dlcdb/accounts/views_users.py:52
 msgid "Search email, name..."
 msgstr "Suche Email, Name..."
 
-#: dlcdb/accounts/views_users.py:92
+#: dlcdb/accounts/views_users.py:94
 msgid ""
 "You cannot deactivate your own account, nor a superuser unless you are one."
 msgstr ""
 "Sie können weder Ihr eigenes Konto deaktivieren noch einen Superuser, wenn "
 "Sie selbst keiner sind."
 
-#: dlcdb/accounts/views_users.py:105
+#: dlcdb/accounts/views_users.py:107
 #, python-format
 msgid "User “%(user)s” was reactivated."
 msgstr "Benutzer “%(user)s” wurde reaktiviert."
 
-#: dlcdb/accounts/views_users.py:105
+#: dlcdb/accounts/views_users.py:107
 #, python-format
 msgid "User “%(user)s” was deactivated."
 msgstr "Benutzer “%(user)s” wurde deaktiviert."
 
-#: dlcdb/accounts/views_users.py:132
+#: dlcdb/accounts/views_users.py:134
 #, python-format
 msgid "User “%(user)s” was created."
 msgstr "Benutzer “%(user)s” wurde hinzugefügt."
 
-#: dlcdb/accounts/views_users.py:148
+#: dlcdb/accounts/views_users.py:150
 msgid "Only a superuser can set a superuser's password."
 msgstr "Nur ein Superuser kann das Passwort eines Superusers setzen."
 
-#: dlcdb/accounts/views_users.py:150
+#: dlcdb/accounts/views_users.py:152
 msgid "An LDAP account gets no password: it logs in through LDAP."
 msgstr "Ein LDAP-Konto erhält kein Passwort: Es meldet sich über LDAP an."
 
-#: dlcdb/accounts/views_users.py:167
+#: dlcdb/accounts/views_users.py:169
 #, python-format
 msgid "The password of “%(user)s” was set."
 msgstr "Das Passwort von “%(user)s” wurde gesetzt."
@@ -960,7 +1057,7 @@ msgstr "Import"
 msgid "Any import status..."
 msgstr "Jeder Import-Status..."
 
-#: dlcdb/assets/filters.py:98 dlcdb/dataexchange/models.py:157
+#: dlcdb/assets/filters.py:98 dlcdb/dataexchange/models.py:158
 msgid "Import file"
 msgstr "Import-Datei"
 
@@ -1353,7 +1450,7 @@ msgstr "Dropdown umschalten"
 
 #: dlcdb/assets/templates/assets/devices/index.html:20
 #: dlcdb/dataexchange/templates/dataexchange/importer_index.html:10
-#: dlcdb/dataexchange/views.py:121
+#: dlcdb/dataexchange/views.py:122
 msgid "Import devices"
 msgstr "Geräte importieren"
 
@@ -2502,7 +2599,7 @@ msgstr "%(done)s von %(total)s Gerät"
 msgid "License"
 msgstr "Lizenz"
 
-#: dlcdb/dataexchange/admin.py:140 dlcdb/dataexchange/views.py:168
+#: dlcdb/dataexchange/admin.py:139 dlcdb/dataexchange/views.py:169
 #, python-format
 msgid "Import failed, nothing was written: %(error)s"
 msgstr "Import fehlgeschlagen, es wurde nichts geschrieben: %(error)s"
@@ -2569,13 +2666,13 @@ msgstr "CSV-Datei im internen Format (UTF-8)."
 msgid "Remove token"
 msgstr "Token entfernen"
 
-#: dlcdb/dataexchange/forms.py:137
+#: dlcdb/dataexchange/forms.py:138
 msgid "A token is stored; leave the field as it is to keep it."
 msgstr ""
 "Ein Token ist gespeichert; lassen Sie das Feld unverändert, um ihn zu "
 "behalten."
 
-#: dlcdb/dataexchange/forms.py:151
+#: dlcdb/dataexchange/forms.py:152
 msgid "The URL changed: enter the token again, or remove it."
 msgstr "Die URL wurde geändert: Token erneut eingeben oder entfernen."
 
@@ -2647,44 +2744,44 @@ msgstr ""
 "Import abgebrochen: %(count)s Zeile(n) konnten nicht importiert werden. Es "
 "wurde nichts geschrieben."
 
-#: dlcdb/dataexchange/models.py:127
+#: dlcdb/dataexchange/models.py:128
 msgid "Internal (CSV)"
 msgstr "Internal (CSV)"
 
-#: dlcdb/dataexchange/models.py:128
+#: dlcdb/dataexchange/models.py:129
 msgid "SAP (CSV)"
 msgstr "SAP (CSV)"
 
-#: dlcdb/dataexchange/models.py:153
+#: dlcdb/dataexchange/models.py:154
 msgid "Import as given tenant."
 msgstr "Importiert für den angegebenen Mandanten."
 
-#: dlcdb/dataexchange/models.py:158
+#: dlcdb/dataexchange/models.py:159
 msgid "Import files"
 msgstr "Import-Dateien"
 
-#: dlcdb/dataexchange/models.py:201
+#: dlcdb/dataexchange/models.py:202
 msgid "Decommissioning file"
 msgstr "Ausmusterungs-Datei"
 
-#: dlcdb/dataexchange/models.py:202
+#: dlcdb/dataexchange/models.py:203
 msgid "Decommissioning files"
 msgstr "Ausmusterungs-Dateien"
 
-#: dlcdb/dataexchange/models.py:229
+#: dlcdb/dataexchange/models.py:230 dlcdb/ldapadapter/models.py:33
 msgid "Enabled"
 msgstr "Aktiviert"
 
-#: dlcdb/dataexchange/models.py:230
+#: dlcdb/dataexchange/models.py:231
 msgid "Off: the periodic sync and the management command exit at once."
 msgstr ""
 "Aus: Der regelmäßige Sync und das Management-Command beenden sich sofort."
 
-#: dlcdb/dataexchange/models.py:234
+#: dlcdb/dataexchange/models.py:235
 msgid "HR API URL"
 msgstr "HR-API-URL"
 
-#: dlcdb/dataexchange/models.py:237
+#: dlcdb/dataexchange/models.py:238
 #, python-brace-format
 msgid ""
 "The complete URL of the HR contracts endpoint or of a JSON dump, without a "
@@ -2695,21 +2792,19 @@ msgstr ""
 "Dumps ohne Abfragezeichenfolge, z. B. {url}. Der Code fügt Filter und Felder "
 "hinzu; eine statische JSON-Datei ignoriert diese."
 
-#: dlcdb/dataexchange/models.py:246
+#: dlcdb/dataexchange/models.py:247
 msgid "HR API token"
 msgstr "HR-API-Token"
 
-#: dlcdb/dataexchange/models.py:247
-msgid "Sent as the X-API-KEY header; stored in plain text in the database."
-msgstr ""
-"Wird als X-API-KEY-Header gesendet und im Klartext in der Datenbank "
-"gespeichert."
+#: dlcdb/dataexchange/models.py:248
+msgid "Sent as the X-API-KEY header."
+msgstr "Wird als X-API-KEY-Header gesendet."
 
-#: dlcdb/dataexchange/models.py:252
+#: dlcdb/dataexchange/models.py:253
 msgid "Room number pattern"
 msgstr "Raum-Nummern-Schema"
 
-#: dlcdb/dataexchange/models.py:254
+#: dlcdb/dataexchange/models.py:255
 msgid ""
 "A regular expression (Python syntax) matched against the room HR names for a "
 "person, e.g. ^(\\w)\\w*-(\\d+[a-z]?)(?:-\\d+)?$. Leave empty if HR names the "
@@ -2719,11 +2814,11 @@ msgstr ""
 "System für eine Person nennt, z. B. ^(\\w)\\w*-(\\d+[a-z]?)(?:-\\d+)?$. Leer "
 "lassen, wenn das HR-System die DLCDB-Raumnummern unverändert nennt."
 
-#: dlcdb/dataexchange/models.py:261
+#: dlcdb/dataexchange/models.py:262
 msgid "Room number replacement"
 msgstr "Raum-Nummer-Ersetzung"
 
-#: dlcdb/dataexchange/models.py:263
+#: dlcdb/dataexchange/models.py:264
 msgid ""
 "The DLCDB room number for a room the pattern matches; \\1, \\2, … insert the "
 "pattern's groups. With \\1\\2 and the pattern above, Gü-235-02 from HR "
@@ -2733,35 +2828,35 @@ msgstr ""
 "fügen die Gruppen des Musters ein. Mit \\1\\2 und dem Muster oben wird aus "
 "Gü-235-02 im HR-System der Raum G235."
 
-#: dlcdb/dataexchange/models.py:269 dlcdb/dataexchange/models.py:270
+#: dlcdb/dataexchange/models.py:270 dlcdb/dataexchange/models.py:271
 #: dlcdb/dataexchange/navigation.py:41
 msgid "HR API sync configuration"
 msgstr "HR-API-Sync-Konfiguration"
 
-#: dlcdb/dataexchange/models.py:279
+#: dlcdb/dataexchange/models.py:280
 msgid ""
 "Provide the URL without a query string (“?…”): the code appends the query."
 msgstr "Geben Sie die URL ohne Query-String (“?…”) an: Den hängt der Code an."
 
-#: dlcdb/dataexchange/models.py:286
+#: dlcdb/dataexchange/models.py:287
 msgid "The replacement needs a pattern."
 msgstr "Die Ersetzung benötigt ein Muster."
 
-#: dlcdb/dataexchange/models.py:292 dlcdb/rooms/forms.py:82
+#: dlcdb/dataexchange/models.py:293 dlcdb/rooms/forms.py:82
 #, python-format
 msgid "Invalid regular expression: %(error)s"
 msgstr "Ungültiger regulärer Ausdruck: %(error)s"
 
-#: dlcdb/dataexchange/models.py:300 dlcdb/rooms/forms.py:89
+#: dlcdb/dataexchange/models.py:301 dlcdb/rooms/forms.py:89
 #, python-format
 msgid "Invalid replacement: %(error)s"
 msgstr "Ungültige Ersetzung: %(error)s"
 
-#: dlcdb/dataexchange/models.py:316
+#: dlcdb/dataexchange/models.py:317
 msgid "HR sync run"
 msgstr "HR-Sync-Lauf"
 
-#: dlcdb/dataexchange/models.py:317 dlcdb/dataexchange/navigation.py:53
+#: dlcdb/dataexchange/models.py:318 dlcdb/dataexchange/navigation.py:53
 #: dlcdb/dataexchange/templates/admin/dataexchange/udbsyncconfiguration/change_form.html:14
 msgid "HR sync runs"
 msgstr "HR-Sync-Läufe"
@@ -2841,7 +2936,7 @@ msgstr ""
 "%(expected)s (oder leer bei gesetztem ROOM)."
 
 #: dlcdb/dataexchange/templates/dataexchange/hr_sync.html:25
-#: dlcdb/dataexchange/views.py:262
+#: dlcdb/dataexchange/views.py:265
 msgid "The HR sync is switched off."
 msgstr "Der HR-Sync ist ausgeschaltet."
 
@@ -3002,19 +3097,19 @@ msgstr ""
 "Der CSV-Datei fehlen erforderliche Spaltenüberschriften. Fehlende Spalte(n): "
 "%(missing)s. Erwartet werden: %(expected)s."
 
-#: dlcdb/dataexchange/views.py:112
+#: dlcdb/dataexchange/views.py:113
 msgid "Import preview"
 msgstr "Import-Vorschau"
 
-#: dlcdb/dataexchange/views.py:153
+#: dlcdb/dataexchange/views.py:154
 msgid "This import file has already been processed."
 msgstr "Diese Import-Datei wurde bereits verarbeitet."
 
-#: dlcdb/dataexchange/views.py:209
+#: dlcdb/dataexchange/views.py:210
 msgid "Search file name, note..."
 msgstr "Suche Dateiname, Notiz..."
 
-#: dlcdb/dataexchange/views.py:260
+#: dlcdb/dataexchange/views.py:263
 msgid ""
 "The HR sync was started. Its result shows under “Latest runs” once it is "
 "done."
@@ -3305,6 +3400,272 @@ msgid "Removed %(count)d entry older than %(date)s."
 msgid_plural "Removed %(count)d entries older than %(date)s."
 msgstr[0] "%(count)d Eintrag älter als %(date)s entfernt."
 msgstr[1] "%(count)d Einträge älter als %(date)s entfernt."
+
+#: dlcdb/ldapadapter/apps.py:12 dlcdb/ldapadapter/navigation.py:11
+msgid "LDAP"
+msgstr "LDAP"
+
+#: dlcdb/ldapadapter/directory.py:37
+msgid "The bind password can't be read: enter it again on Settings › LDAP."
+msgstr "Das Bind-Passwort lässt sich nicht lesen: Geben Sie es unter Einstellungen › LDAP erneut ein."
+
+#: dlcdb/ldapadapter/directory.py:48
+msgid ""
+"The group search finds more groups than the server returns: narrow the group "
+"filter on Settings › LDAP."
+msgstr "Die Gruppensuche findet mehr Gruppen, als der Server liefert: Schränken Sie den Gruppenfilter unter Einstellungen › LDAP ein."
+
+#: dlcdb/ldapadapter/directory.py:51 dlcdb/ldapadapter/directory.py:88
+#, python-format
+msgid "The LDAP server answers: %(reason)s."
+msgstr "Der LDAP-Server antwortet: %(reason)s."
+
+#: dlcdb/ldapadapter/forms.py:55
+msgid "A password is stored; leave the field as it is to keep it."
+msgstr "Ein Passwort ist gespeichert; lassen Sie das Feld unverändert, um es zu behalten."
+
+#: dlcdb/ldapadapter/forms.py:62
+msgid "The server URI changed: enter the password again."
+msgstr "Die Server-URI wurde geändert: Passwort erneut eingeben."
+
+#: dlcdb/ldapadapter/forms.py:69
+msgid ""
+"You logged in through LDAP: switching it off would log you out, and your "
+"account has no local password. Log in with a local account first."
+msgstr "Sie sind über LDAP angemeldet: Ausschalten würde Sie abmelden, und Ihr Konto hat kein lokales Passwort. Melden Sie sich zuerst mit einem lokalen Konto an."
+
+#: dlcdb/ldapadapter/models.py:28
+msgid "Active Directory"
+msgstr "Active Directory"
+
+#: dlcdb/ldapadapter/models.py:29
+msgid "OpenLDAP (Univention, for example)"
+msgstr "OpenLDAP (z. B. Univention)"
+
+#: dlcdb/ldapadapter/models.py:34
+msgid ""
+"Off: only local accounts log in, and whoever logged in through LDAP is "
+"logged out."
+msgstr "Aus: Nur lokale Konten melden sich an, und wer über LDAP angemeldet ist, wird abgemeldet."
+
+#: dlcdb/ldapadapter/models.py:39
+msgid "Server URI"
+msgstr "Server-URI"
+
+#: dlcdb/ldapadapter/models.py:40
+msgid ""
+"ldaps://dc.example.org, or ldap://… unencrypted; several servers separated "
+"by spaces."
+msgstr "ldaps://dc.example.org, oder unverschlüsselt ldap://…; mehrere Server durch Leerzeichen getrennt."
+
+#: dlcdb/ldapadapter/models.py:45
+msgid "Bind DN"
+msgstr "Bind-DN"
+
+#: dlcdb/ldapadapter/models.py:46
+msgid "The account DLCDB searches the directory with."
+msgstr "Das Konto, mit dem die DLCDB das Verzeichnis durchsucht."
+
+#: dlcdb/ldapadapter/models.py:48
+msgid "Bind password"
+msgstr "Bind-Passwort"
+
+#: dlcdb/ldapadapter/models.py:53
+msgid "Directory type"
+msgstr "Verzeichnistyp"
+
+#: dlcdb/ldapadapter/models.py:55
+msgid ""
+"Users log in with their email address or their account name: sAMAccountName "
+"in Active Directory, uid in OpenLDAP. Univention: OpenLDAP on ports "
+"7389/7636, Active Directory on 389/636 when Samba AD runs on the server."
+msgstr "Benutzer melden sich mit ihrer Email-Adresse oder ihrem Kontonamen an: sAMAccountName im Active Directory, uid bei OpenLDAP. Univention: OpenLDAP auf den Ports 7389/7636, Active Directory auf 389/636, wenn auf dem Server Samba AD läuft."
+
+#: dlcdb/ldapadapter/models.py:63
+msgid "Users DN"
+msgstr "Benutzer-DN"
+
+#: dlcdb/ldapadapter/models.py:64
+msgid "Where the user accounts are, e.g. cn=Users,dc=example,dc=org."
+msgstr "Wo die Benutzerkonten liegen, z. B. cn=Users,dc=example,dc=org."
+
+#: dlcdb/ldapadapter/models.py:69
+msgid "Groups DN"
+msgstr "Gruppen-DN"
+
+#: dlcdb/ldapadapter/models.py:70
+msgid ""
+"Where the groups are: in Active Directory usually the users DN, in "
+"Univention cn=groups,…"
+msgstr "Wo die Gruppen liegen: im Active Directory meist der Benutzer-DN, bei Univention cn=groups,…"
+
+#: dlcdb/ldapadapter/models.py:75
+msgid "Group filter"
+msgstr "Gruppenfilter"
+
+#: dlcdb/ldapadapter/models.py:77
+msgid ""
+"Which entries there are groups: (objectClass=group) in Active Directory, "
+"(objectClass=posixGroup) in Univention."
+msgstr "Welche Einträge dort Gruppen sind: (objectClass=group) im Active Directory, (objectClass=posixGroup) bei Univention."
+
+#: dlcdb/ldapadapter/models.py:83
+msgid "Login group"
+msgstr "Anmeldegruppe"
+
+#: dlcdb/ldapadapter/models.py:84
+msgid "The DN of the LDAP group whose members may log in."
+msgstr "Der DN der LDAP-Gruppe, deren Mitglieder sich anmelden dürfen."
+
+#: dlcdb/ldapadapter/models.py:89
+msgid "Staff group"
+msgstr "Staff-Gruppe"
+
+#: dlcdb/ldapadapter/models.py:90
+msgid ""
+"The DN of the LDAP group whose members get the Staff flag (the Django admin) "
+"and may log in."
+msgstr "Der DN der LDAP-Gruppe, deren Mitglieder das Staff-Flag (den Django-Admin) erhalten und sich anmelden dürfen."
+
+#: dlcdb/ldapadapter/models.py:95
+msgid "Superuser group"
+msgstr "Superuser-Gruppe"
+
+#: dlcdb/ldapadapter/models.py:96
+msgid "The DN of the LDAP group whose members are superusers and may log in."
+msgstr "Der DN der LDAP-Gruppe, deren Mitglieder Superuser sind und sich anmelden dürfen."
+
+#: dlcdb/ldapadapter/models.py:100
+msgid "Mirrored groups"
+msgstr "Gespiegelte Gruppen"
+
+#: dlcdb/ldapadapter/models.py:107 dlcdb/ldapadapter/models.py:108
+msgid "LDAP configuration"
+msgstr "LDAP-Konfiguration"
+
+#: dlcdb/ldapadapter/models.py:121
+msgid "Enter ldaps://… or ldap://…."
+msgstr "ldaps://… oder ldap://… eingeben."
+
+#: dlcdb/ldapadapter/models.py:124
+msgid "Enter a DN, e.g. cn=dlcdb,dc=example,dc=org."
+msgstr "Einen DN eingeben, z. B. cn=dlcdb,dc=example,dc=org."
+
+#: dlcdb/ldapadapter/models.py:127
+msgid "Enter the filter in parentheses, e.g. (objectClass=group)."
+msgstr "Den Filter in Klammern eingeben, z. B. (objectClass=group)."
+
+#: dlcdb/ldapadapter/models.py:131
+msgid "Required while LDAP is on."
+msgstr "Erforderlich, solange LDAP eingeschaltet ist."
+
+#: dlcdb/ldapadapter/navigation.py:13
+msgid ""
+"Log in with the accounts of a directory: the server, and the groups that let "
+"users in"
+msgstr "Anmeldung mit den Konten eines Verzeichnisdienstes: der Server und die Gruppen, die Benutzer hereinlassen"
+
+#: dlcdb/ldapadapter/navigation.py:14
+msgid "Active Directory, AD, Univention, OpenLDAP, directory, login, bind"
+msgstr "Active Directory, AD, Univention, OpenLDAP, Verzeichnis, Verzeichnisdienst, Anmeldung, Login, Bind"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/configuration.html:19
+#: dlcdb/ldapadapter/templates/ldapadapter/configuration.html:27
+msgid "Test"
+msgstr "Test"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/configuration.html:22
+msgid ""
+"Tests the values in the form, saved or not: the bind and the group search, "
+"and with a user what their login would get. Nothing is saved, no one logs in."
+msgstr "Testet die Werte im Formular, gespeichert oder nicht: den Bind und die Gruppensuche, mit einem Benutzer auch, was dessen Login ergäbe. Nichts wird gespeichert, niemand meldet sich an."
+
+#: dlcdb/ldapadapter/templates/ldapadapter/configuration.html:24
+msgid "User (optional)"
+msgstr "Benutzer (optional)"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/configuration.html:25
+msgid "Email address or account name"
+msgstr "Email-Adresse oder Kontoname"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:11
+msgid "Fix these fields first:"
+msgstr "Korrigieren Sie zuerst diese Felder:"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:24
+#, python-format
+msgid "The bind works; the group search finds %(counter)s group."
+msgid_plural "The bind works; the group search finds %(counter)s groups."
+msgstr[0] "Der Bind funktioniert; die Gruppensuche findet %(counter)s Gruppe."
+msgstr[1] "Der Bind funktioniert; die Gruppensuche findet %(counter)s Gruppen."
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:28
+msgid "DN"
+msgstr "DN"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:30
+msgid "Login"
+msgstr "Anmeldung"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:33
+msgid "Refused: the entry has no email address."
+msgstr "Abgelehnt: Der Eintrag hat keine Email-Adresse."
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:35
+msgid "Allowed, as a superuser"
+msgstr "Erlaubt, als Superuser"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:35
+msgid "Allowed, with the Staff flag"
+msgstr "Erlaubt, mit Staff-Flag"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:35
+msgid "Allowed"
+msgstr "Erlaubt"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:37
+msgid "Refused: in none of the login, staff and superuser groups."
+msgstr "Abgelehnt: weder in der Anmelde- noch in der Staff- oder der Superuser-Gruppe."
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:43
+msgid "mirrored"
+msgstr "gespiegelt"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:45
+msgid "None found by the group search."
+msgstr "Die Gruppensuche findet keine."
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:48
+msgid "DLCDB account"
+msgstr "DLCDB-Konto"
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:53
+msgid ""
+"Has a local password: logging in with it stays local; the first login "
+"through LDAP removes it."
+msgstr "Hat ein lokales Passwort: Eine Anmeldung damit bleibt lokal; der erste Login über LDAP entfernt es."
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:56
+#, python-format
+msgid "None yet: the first login creates %(mail)s."
+msgstr "Noch keines: Der erste Login legt %(mail)s an."
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:61
+#, python-format
+msgid ""
+"The account name “%(name)s” is the username of %(other)s: the login fails."
+msgstr "Der Kontoname “%(name)s” ist der Benutzername von %(other)s: Die Anmeldung scheitert."
+
+#: dlcdb/ldapadapter/templates/ldapadapter/includes/_check_result.html:66
+#, python-format
+msgid ""
+"The user search finds no single entry for “%(user)s”: none, or several. A "
+"failed search is in the journal."
+msgstr "Die Benutzersuche findet keinen eindeutigen Eintrag für “%(user)s”: keinen oder mehrere. Eine fehlgeschlagene Suche steht im Journal."
+
+#: dlcdb/ldapadapter/views.py:60
+msgid "Only superusers may open the LDAP settings."
+msgstr "Nur Superuser dürfen die LDAP-Einstellungen öffnen."
 
 #: dlcdb/lending/admin.py:102 dlcdb/lending/views_profiles.py:31
 #, python-format
@@ -5170,91 +5531,91 @@ msgstr "Daten und Werkzeuge"
 msgid "Logs"
 msgstr "Protokolle"
 
-#: dlcdb/theme/context_processors.py:286
+#: dlcdb/theme/context_processors.py:290
 #, python-format
 msgid "%(count)d device without record!"
 msgid_plural "%(count)d devices without record!"
 msgstr[0] "%(count)d Geräte ohne aktuellen Record!"
 msgstr[1] "%(count)d Geräte ohne aktuellen Record!"
 
-#: dlcdb/theme/context_processors.py:292
+#: dlcdb/theme/context_processors.py:296
 msgid "Add record?"
 msgstr "Einen Record hinzufügen?"
 
-#: dlcdb/theme/context_processors.py:309
+#: dlcdb/theme/context_processors.py:313
 #, python-format
 msgid "%(count)d device without tenant!"
 msgid_plural "%(count)d devices without tenant!"
 msgstr[0] "%(count)d Gerät ohne Mandant!"
 msgstr[1] "%(count)d Geräte ohne Mandant!"
 
-#: dlcdb/theme/context_processors.py:317
+#: dlcdb/theme/context_processors.py:321
 #, python-format
 msgid "%(count)d import without tenant!"
 msgid_plural "%(count)d imports without tenant!"
 msgstr[0] "%(count)d Import ohne Mandant!"
 msgstr[1] "%(count)d Importe ohne Mandant!"
 
-#: dlcdb/theme/context_processors.py:329
+#: dlcdb/theme/context_processors.py:333
 msgid "Assign a tenant?"
 msgstr "Mandant zuordnen?"
 
-#: dlcdb/theme/context_processors.py:351
+#: dlcdb/theme/context_processors.py:355
 msgid "No tenants yet: nobody sees any devices."
 msgstr "Noch keine Mandanten: Niemand sieht Geräte."
 
-#: dlcdb/theme/context_processors.py:353
+#: dlcdb/theme/context_processors.py:357
 msgid "Add a tenant?"
 msgstr "Mandant hinzufügen?"
 
-#: dlcdb/theme/context_processors.py:360
+#: dlcdb/theme/context_processors.py:364
 msgid "No groups yet: only superusers have permissions."
 msgstr "Noch keine Gruppen: Nur Superuser haben Berechtigungen."
 
-#: dlcdb/theme/context_processors.py:362 dlcdb/theme/context_processors.py:396
+#: dlcdb/theme/context_processors.py:366 dlcdb/theme/context_processors.py:400
 msgid "Create a group?"
 msgstr "Gruppe anlegen?"
 
-#: dlcdb/theme/context_processors.py:371
+#: dlcdb/theme/context_processors.py:375
 #, python-format
 msgid "Tenant %(names)s has no group: nobody sees its devices."
 msgid_plural "Tenants %(names)s have no group: nobody sees their devices."
 msgstr[0] "Mandant %(names)s hat keine Gruppe: Niemand sieht seine Geräte."
 msgstr[1] "Mandanten %(names)s haben keine Gruppe: Niemand sieht ihre Geräte."
 
-#: dlcdb/theme/context_processors.py:386
+#: dlcdb/theme/context_processors.py:390
 msgid "None of your groups belongs to a tenant, so you see no devices."
 msgstr ""
 "Keine Ihrer Gruppen gehört zu einem Mandanten, daher sehen Sie keine Geräte."
 
-#: dlcdb/theme/context_processors.py:413
+#: dlcdb/theme/context_processors.py:417
 msgid "No room configured as 'is_external'!"
 msgstr "Kein Raum als 'is_external' konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:415 dlcdb/theme/context_processors.py:425
+#: dlcdb/theme/context_processors.py:419 dlcdb/theme/context_processors.py:429
 msgid "Configure one?"
 msgstr "Konfigurieren?"
 
-#: dlcdb/theme/context_processors.py:423
+#: dlcdb/theme/context_processors.py:427
 msgid "No room configured as 'is_auto_return_room'!"
 msgstr "Kein \"Auto return\" Raum konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:433
+#: dlcdb/theme/context_processors.py:437
 msgid "No rooms defined yet."
 msgstr "Bisher wurden keine Räume  eingegeben."
 
-#: dlcdb/theme/context_processors.py:435
+#: dlcdb/theme/context_processors.py:439
 msgid "Add some rooms?"
 msgstr "Räume hinzufügen?"
 
-#: dlcdb/theme/context_processors.py:446
+#: dlcdb/theme/context_processors.py:450
 msgid ""
 "No IT department contact email configured under Settings › Organization!"
 msgstr ""
 "Keine Kontakt-Email der IT-Abteilung unter Einstellungen › Organisation "
 "konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:448
+#: dlcdb/theme/context_processors.py:452
 msgid "Configure it?"
 msgstr "Konfigurieren?"
 
@@ -5285,7 +5646,7 @@ msgstr "%(count)d ausgewählt"
 msgid "No note"
 msgstr "Kein Notiz"
 
-#: dlcdb/theme/settings_page.py:57
+#: dlcdb/theme/settings_page.py:58
 #, python-format
 msgid "%(settings)s saved."
 msgstr "%(settings)s gespeichert."
@@ -5637,6 +5998,13 @@ msgstr "Auswahl entfernen"
 #: dlcdb/theme/widgets.py:130
 msgid "Remove all"
 msgstr "Alle entfernen"
+
+#~ msgid ""
+#~ "LDAP creates the group again at the next login of one of its members, "
+#~ "without permissions or tenants."
+#~ msgstr ""
+#~ "LDAP legt die Gruppe beim nächsten Login eines ihrer Mitglieder wieder "
+#~ "an, ohne Berechtigungen und Mandanten."
 
 #~ msgid "No tenants yet."
 #~ msgstr "Noch keine Mandanten."
