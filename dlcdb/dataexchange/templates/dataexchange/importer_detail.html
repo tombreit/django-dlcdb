@@ -3,6 +3,12 @@
 
 {% block title %}{{ importer_list.file_name|default:_("Import without file") }}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item"><a href="{% url 'dataexchange:importer_index' %}">{% translate "Imports" %}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ importer_list.file_name|default:_("Import without file") }}</li>
+{% endblock breadcrumbs %}
+
 {% block body %}
   <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3">
     <div class="me-auto">

@@ -13,6 +13,11 @@ block.super.
 
 {% block title %}{{ object }}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{{ object }}</li>
+{% endblock breadcrumbs %}
+
 {% block extra_css %}{{ form.media.css }}{% endblock extra_css %}
 
 {% block detail_title %}{{ object }}{% endblock detail_title %}

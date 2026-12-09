@@ -6,6 +6,11 @@
 
 {% block title %}{% if group.pk %}{{ group.name }}{% else %}{% translate "New group" %}{% endif %}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{% if group.pk %}{{ group.name }}{% else %}{% translate "New group" %}{% endif %}</li>
+{% endblock breadcrumbs %}
+
 {% block extra_css %}
   <style>
     /* The models' sections flow in as many columns as fit; a section never splits. */

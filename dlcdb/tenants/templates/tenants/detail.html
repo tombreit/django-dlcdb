@@ -5,6 +5,11 @@
 
 {% block title %}{{ tenant }}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{{ tenant }}</li>
+{% endblock breadcrumbs %}
+
 {% block detail_title %}{{ tenant.name }}{% endblock detail_title %}
 {% block detail_meta %}{% translate "Tenant" %}{% endblock detail_meta %}
 

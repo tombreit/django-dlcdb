@@ -210,12 +210,30 @@ def nav(request):
             if module is not None:
                 nav_focus = getattr(module, "nav_focus", {}) or {}
 
+    nav_items_settings = _settings_items(nav_items)
     return {
         "nav_items_main": [item for item in nav_items if item["slot"] == "nav_main"],
         "nav_items_masterdata": [item for item in nav_items if item["slot"] == "nav_masterdata"],
-        "nav_items_settings": _settings_items(nav_items),
+        "nav_items_settings": nav_items_settings,
+        "settings_trail": _settings_trail(request, nav_items_settings),
         "nav_focus": nav_focus,
     }
+
+
+def _settings_trail(request, nav_items_settings):
+    """
+    The start of the breadcrumbs (theme/_base.html) on a page under Settings, as
+    (label, URL name): Home › Settings › the entry the gear marks active. Only
+    Home › Settings on the settings page itself, nothing on any other page.
+    """
+    entry = next((item for item in nav_items_settings if item["active"]), None)
+    resolver_match = getattr(request, "resolver_match", None)
+    if entry is None and not (resolver_match and resolver_match.view_name == "settings"):
+        return []
+    trail = [(_("Home"), "dashboard:index"), (_("Settings"), "settings")]
+    if entry is not None:
+        trail.append((entry["label"], entry["url"]))
+    return trail
 
 
 def hints(request):

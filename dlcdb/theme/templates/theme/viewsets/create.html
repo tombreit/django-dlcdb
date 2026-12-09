@@ -7,6 +7,11 @@
 
 {% block title %}{% blocktranslate with name=opts.verbose_name %}Add {{ name }}{% endblocktranslate %}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{% blocktranslate with name=opts.verbose_name %}Add {{ name }}{% endblocktranslate %}</li>
+{% endblock breadcrumbs %}
+
 {% block extra_css %}{{ form.media.css }}{% endblock extra_css %}
 
 {% block body %}

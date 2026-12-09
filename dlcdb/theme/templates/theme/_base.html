@@ -56,6 +56,27 @@ SPDX-License-Identifier: EUPL-1.2
         {% endif %}
 
         <main class="my-4">
+        {% comment %}
+        Breadcrumbs on the pages under Settings, as in the Django admin: Home › Settings ›
+        entry › … › the page, the current page not linked. The block starts the trail from
+        the gear's registry (context_processors.nav); a page below its entry appends itself
+        after {{ block.super }}, an object's action page the object first.
+        {% endcomment %}
+        {% if settings_trail %}
+          <nav aria-label="{% translate 'Breadcrumbs' %}">
+            <ol class="breadcrumb small mb-2">
+              {% block breadcrumbs %}
+                {% for label, url_name in settings_trail %}
+                  {% if url_name == request.resolver_match.view_name %}
+                    <li class="breadcrumb-item active" aria-current="page">{{ label }}</li>
+                  {% else %}
+                    <li class="breadcrumb-item"><a href="{% url url_name %}">{{ label }}</a></li>
+                  {% endif %}
+                {% endfor %}
+              {% endblock breadcrumbs %}
+            </ol>
+          </nav>
+        {% endif %}
         {% block body %}{% endblock body %}
         </main>
 

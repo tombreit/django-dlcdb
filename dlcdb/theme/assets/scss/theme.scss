@@ -18,6 +18,8 @@ $font-family-sans-serif: "IBM Plex Sans Variable", system-ui, -apple-system,
 $font-family-monospace: "IBM Plex Mono", SFMono-Regular, Menlo, Monaco,
   Consolas, "Liberation Mono", "Courier New", monospace;
 $headings-font-weight: 600;
+// Settings › Groups and permissions, as the docs write the way to a page.
+$breadcrumb-divider: quote("›");
 
 // Widen the container at large viewports to use more screen real estate.
 $container-max-widths: (

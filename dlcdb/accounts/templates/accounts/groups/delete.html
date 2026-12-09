@@ -5,6 +5,12 @@
 
 {% block title %}{% translate "Delete group" %}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item"><a href="{% url 'accounts:group_detail' group.pk %}">{{ group.name }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{% translate "Delete" %}</li>
+{% endblock breadcrumbs %}
+
 {% block body %}
   <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3 border-bottom">
     <h1 class="h3 mb-0 me-auto">{% translate "Delete group" %}</h1>

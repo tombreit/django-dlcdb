@@ -5,6 +5,11 @@
 
 {% block title %}{{ account.email }}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{{ account.email }}</li>
+{% endblock breadcrumbs %}
+
 {% block detail_title %}{{ account.email }}{% endblock detail_title %}
 {% block detail_meta %}
   {{ account.get_full_name|default:_("User") }}

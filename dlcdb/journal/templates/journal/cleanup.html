@@ -8,6 +8,11 @@ removed until one of the two forms is submitted.
 
 {% block title %}{% translate "Clean up journal" %}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{% translate "Clean up journal" %}</li>
+{% endblock breadcrumbs %}
+
 {% block body %}
   <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3 border-bottom">
     <h1 class="h3 mb-0 me-auto">{% translate "Clean up journal" %}</h1>

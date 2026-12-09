@@ -5,6 +5,11 @@
 
 {% block title %}{% translate "New user" %}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{% translate "New user" %}</li>
+{% endblock breadcrumbs %}
+
 {% block body %}
   <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3 border-bottom">
     <h1 class="h3 mb-0 me-auto">{% translate "New user" %}</h1>

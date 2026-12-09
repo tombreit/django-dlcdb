@@ -8,6 +8,8 @@ frontend apps (rooms, persons, assets) and core (admin-only leftovers) fill
 via their navigation.py files.
 """
 
+import re
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
@@ -195,3 +197,55 @@ class AccountMenuTests(TestCase):
         self.assertContains(response, 'lang="de"')  # the German UI is active
         self.assertContains(response, ">English</button>")
         self.assertNotContains(response, "Englisch")
+
+
+class SettingsBreadcrumbTests(TestCase):
+    """A page under Settings shows the way to it as the Django admin does: Home › Settings › entry › … › the page."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = get_user_model().objects.create_superuser(email="crumbs@example.com", password="secret")
+
+    def crumbs(self, url):
+        """The breadcrumbs as (href, label), href None for the current page; None without breadcrumbs."""
+        self.client.force_login(self.superuser)
+        html = self.client.get(url).text
+        if '<ol class="breadcrumb' not in html:
+            return None
+        trail = html.split('<ol class="breadcrumb', 1)[1].split("</ol>", 1)[0]
+        items = re.findall(r'<li class="breadcrumb-item[^>]*>\s*(.*?)\s*</li>', trail, re.DOTALL)
+        links = [re.fullmatch(r'<a href="([^"]+)">(.*)</a>', item) for item in items]
+        return [(link[1], link[2]) if link else (None, item) for link, item in zip(links, items, strict=True)]
+
+    def start(self):
+        return [(reverse("dashboard:index"), "Home"), (reverse("settings"), "Settings")]
+
+    def test_the_settings_page_ends_the_trail(self):
+        self.assertEqual(self.crumbs(reverse("settings")), [(reverse("dashboard:index"), "Home"), (None, "Settings")])
+
+    def test_an_entrys_own_page_ends_with_the_entry(self):
+        self.assertEqual(self.crumbs(reverse("accounts:groups")), [*self.start(), (None, "Groups and permissions")])
+
+    def test_a_page_below_its_entry_ends_with_itself(self):
+        self.assertEqual(
+            self.crumbs(reverse("accounts:ldap_groups")),
+            [*self.start(), (reverse("accounts:groups"), "Groups and permissions"), (None, "LDAP groups")],
+        )
+
+    def test_an_action_page_links_its_object_first(self):
+        group = Group.objects.create(name="helpdesk")
+
+        self.assertEqual(
+            self.crumbs(reverse("accounts:group_delete", args=[group.pk])),
+            [
+                *self.start(),
+                (reverse("accounts:groups"), "Groups and permissions"),
+                (reverse("accounts:group_detail", args=[group.pk]), "helpdesk"),
+                (None, "Delete"),
+            ],
+        )
+
+    def test_pages_outside_settings_have_none(self):
+        for url_name in ["dashboard:index", "rooms:index"]:
+            with self.subTest(url_name):
+                self.assertIsNone(self.crumbs(reverse(url_name)))

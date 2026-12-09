@@ -10,6 +10,12 @@ the ticks in the tenant matrix included.
 
 {% block title %}{% translate "Field history" %} · {{ tenant }}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item"><a href="{% url 'tenants:detail' tenant.pk %}">{{ tenant }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{% translate "Field history" %}</li>
+{% endblock breadcrumbs %}
+
 {% block body %}
 {% url "tenants:detail" tenant.pk as tenant_url %}
 <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3">

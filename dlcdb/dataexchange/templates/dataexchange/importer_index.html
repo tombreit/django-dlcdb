@@ -2,6 +2,11 @@
 {% load i18n %}
 
 {% block title %}{% translate "Imports" %}{% endblock title %}
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{% translate "Imports" %}</li>
+{% endblock breadcrumbs %}
 {% block index_title %}{% translate "Imports" %}{% endblock index_title %}
 
 {% block object_tools %}

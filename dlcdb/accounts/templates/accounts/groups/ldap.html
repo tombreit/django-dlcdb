@@ -5,6 +5,11 @@
 
 {% block title %}{% translate "LDAP groups" %}{% endblock title %}
 
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item active" aria-current="page">{% translate "LDAP groups" %}</li>
+{% endblock breadcrumbs %}
+
 {% block body %}
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <h1 class="mb-0">{% translate "LDAP groups" %}</h1>

@@ -3,6 +3,14 @@
 
 {% block title %}{{ title }}{% endblock title %}
 
+{# The whole trail: rendered under the import's own URL, {{ block.super }} would end with it as the current page. #}
+{% block breadcrumbs %}
+  <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">{% translate "Home" %}</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'settings' %}">{% translate "Settings" %}</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'dataexchange:device_import' %}">{% translate "Bulk import" %}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+{% endblock breadcrumbs %}
+
 {% block body %}
 <div class="d-flex align-items-center mb-3">
   <h1 class="mb-0">{{ title }}</h1>
