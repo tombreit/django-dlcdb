@@ -116,7 +116,7 @@ podman run --rm -it --publish 8000:8000 --env DEBIAN_FRONTEND=noninteractive \
 
 ```bash
 apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
-    libldap2-dev libsasl2-dev python3-dev gcc
+    libldap-dev libsasl2-dev python3-dev gcc
 mkdir /srv/dlcdb && cd /srv/dlcdb
 python3 -m venv venv
 venv/bin/pip install /release/dist/dlcdb-X.Y.Z-py3-none-any.whl
@@ -130,7 +130,7 @@ Variants:
 
 - Python 3.12, the lowest supported version and the one the workflow tests:
   image `docker.io/library/python:3.12-slim`, `apt-get install` only
-  `libldap2-dev libsasl2-dev gcc`
+  `libldap-dev libsasl2-dev gcc`
 - locked versions: `pip install … --constraint /release/src/requirements/prod.txt`
 
 **c) Update from the last release** `vX.Y.Z` to the candidate, in a container
@@ -138,7 +138,7 @@ started as in b):
 
 ```bash
 apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
-    libldap2-dev libsasl2-dev python3-dev gcc
+    libldap-dev libsasl2-dev python3-dev gcc
 mkdir /srv/dlcdb && cd /srv/dlcdb
 python3 -m venv venv
 venv/bin/pip install "dlcdb @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl"

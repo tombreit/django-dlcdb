@@ -39,7 +39,7 @@ jobs:
       - name: Wheel, built from the tag and tried on Python 3.12
         run: |
           sudo apt-get update --quiet
-          sudo apt-get install --yes --quiet libldap2-dev libsasl2-dev
+          sudo apt-get install --yes --quiet libldap-dev libsasl2-dev
           pip install -r requirements/prod.txt
           pip install build
           make wheel TAG="$GITHUB_REF_NAME" SMOKE_PYTHON=python3.12

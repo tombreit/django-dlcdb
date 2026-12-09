@@ -42,7 +42,7 @@ dependencies = [
     "plotly",
     "cryptography",
     # Pulls in python-ldap, which PyPI has no wheels for: pip builds it, which
-    # needs libldap2-dev, libsasl2-dev, python3-dev and gcc.
+    # needs libldap-dev, libsasl2-dev, python3-dev and gcc.
     "django-auth-ldap",
 ]
 

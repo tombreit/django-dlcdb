@@ -40,7 +40,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update --yes --quiet \
     && apt-get install --yes --quiet --no-install-recommends \
       python3 python3-venv python3-dev \
-      libldap2-dev libsasl2-dev gcc \
+      libldap-dev libsasl2-dev gcc \
       make \
     && rm -rf /var/lib/apt/lists/*
 

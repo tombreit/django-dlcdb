@@ -136,7 +136,7 @@ Each [GitHub release](https://github.com/tombreit/django-dlcdb/releases)
 carries a wheel. Like the container image it contains the frontend assets, the
 compiled message catalog and the rendered handbook, so **installing it needs
 neither npm nor gettext nor Sphinx**, only Python and what pip needs to build
-`python-ldap` (the LDAP login): `libldap2-dev libsasl2-dev python3-dev gcc`.
+`python-ldap` (the LDAP login): `libldap-dev libsasl2-dev python3-dev gcc`.
 The static files come collected, so there is no `collectstatic` step either.
 
 A pip installation keeps its `.env` and `data/` (database, media files) in one
@@ -158,7 +158,7 @@ In the container:
 
 ```bash
 apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
-    libldap2-dev libsasl2-dev python3-dev gcc
+    libldap-dev libsasl2-dev python3-dev gcc
 mkdir /srv/dlcdb && cd /srv/dlcdb
 python3 -m venv venv
 venv/bin/pip install "dlcdb @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl"
@@ -222,7 +222,7 @@ touch wsgi.py
 - Python >= 3.12 (see `pyproject.toml`)
 - Django 6.x (installed via the requirements files)
 - npm
-- libldap2-dev libsasl2-dev python3-dev gcc, to build python-ldap
+- libldap-dev libsasl2-dev python3-dev gcc, to build python-ldap
 
 ### Development setup
 

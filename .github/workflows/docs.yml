@@ -39,7 +39,7 @@ jobs:
       - name: Docs
         run: |
           sudo apt-get update --quiet
-          sudo apt-get install --yes --quiet libldap2-dev libsasl2-dev
+          sudo apt-get install --yes --quiet libldap-dev libsasl2-dev
           pip install -r requirements/prod.txt
           npm ci --ignore-scripts --loglevel=error
           make docs
