@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: EUPL-1.2
 
-"""HR sync runs in the journal: one entry per run in which something happened."""
+"""HR sync runs in the journal: every run, a series of identical runs as its first and latest."""
 
 from unittest import mock
 
@@ -40,27 +40,45 @@ def test_run_with_changes_adds_one_entry():
     assert entry.content_object == run
 
 
+def _journaled_run(payload):
+    _run_with_payload(payload)
+    return JournalEntry.objects.first()
+
+
 @pytest.mark.django_db
-def test_unchanged_run_adds_nothing():
+def test_an_unchanged_run_is_journaled_as_info():
     _enable_sync()
     _run_with_payload(ADA)
 
-    _run_with_payload(ADA)  # everything unchanged
+    entry = _journaled_run(ADA)  # everything unchanged
 
-    assert UdbSyncRun.objects.count() == 2
-    assert JournalEntry.objects.count() == 1
+    assert (entry.level, entry.summary) == (Level.INFO, "1 unchanged")
+    assert JournalEntry.objects.count() == 2
 
 
 @pytest.mark.django_db
-def test_run_with_a_failing_contract_is_journaled_every_time():
+def test_an_unchanged_run_names_a_missing_room():
+    _enable_sync()
+    payload = {"results": {"contracts": [_contract("uuid-1", "Ada", "Lovelace", room="X999")]}}
+    _run_with_payload(payload)
+
+    entry = _journaled_run(payload)
+
+    assert entry.level == Level.INFO
+    assert "HR room X999: no such room in DLCDB" in entry.body
+
+
+@pytest.mark.django_db
+def test_a_contract_that_keeps_failing_shows_when_it_was_first_and_last_seen():
     _enable_sync()
     payload = {"results": {"contracts": [_contract("uuid-3", "Bad", "Record", drop_checkin=True)]}}
 
-    _run_with_payload(payload)
-    _run_with_payload(payload)
+    first = _journaled_run(payload)
+    _journaled_run(payload)
+    latest = _journaled_run(payload)
 
     entries = JournalEntry.objects.filter(source="dataexchange.hr_sync")
-    assert entries.count() == 2
+    assert list(entries.values_list("pk", flat=True)) == [latest.pk, first.pk]
     assert {(entry.event, entry.level) for entry in entries} == {("synced", Level.ERROR)}
     # The per-contract error line is not journaled a second time as an anomaly.
     assert not JournalEntry.objects.filter(source="dataexchange.udb_sync").exists()

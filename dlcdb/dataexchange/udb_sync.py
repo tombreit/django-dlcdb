@@ -33,9 +33,11 @@ from django.utils.timezone import localtime, now
 
 from dlcdb.core.models import OrganizationalPosition, OrganizationalUnit, Person, Record, Room
 from dlcdb.core.utils.helpers import delete_photo_file, save_base64img_as_fileimg
+from dlcdb.journal.cleanup import collapse_repeat
+from dlcdb.journal.models import JournalEntry
 from dlcdb.theme.similar import comparable_name
 
-from .models import UdbSyncConfiguration, UdbSyncRun
+from .models import JOURNAL_LEVELS, UdbSyncConfiguration, UdbSyncRun
 from .reporting import OperationReport, Outcome
 
 logger = logging.getLogger(__name__)
@@ -267,13 +269,23 @@ def _store_run(report, *, event):
     Persist the report as a UdbSyncRun, journal it, and prune to the most
     recent runs.
 
-    Only runs where something happened are journaled: a run that left every
-    person unchanged (most of the 144 runs a day) is not. Errors count, so a
-    contract that keeps failing is journaled with every run.
+    Every run is journaled, so the latest entry says that the sync runs. A run
+    that left every person unchanged is INFO, below the runs that changed
+    something. A run that repeats the two before it replaces the later one: the
+    144 quiet runs of a day leave two entries, and a missing room or a failing
+    contract shows when it was first seen and that it still is.
     """
     run = report.persist(UdbSyncRun())
-    if any(row.outcome is not Outcome.UNCHANGED for row in report.rows):
-        run.write_journal(event=event, user=None)
+    unchanged = all(row.outcome is Outcome.UNCHANGED for row in report.rows)
+    entry = JournalEntry.objects.log(
+        source=run.journal_source,
+        event=event,
+        level=JournalEntry.Level.INFO if unchanged else JOURNAL_LEVELS.get(report.level, JournalEntry.Level.INFO),
+        summary=run.summary,
+        body=run.messages,
+        subject=run,
+    )
+    collapse_repeat(entry)
     stale_run_ids = list(UdbSyncRun.objects.values_list("pk", flat=True)[MAX_STORED_SYNC_RUNS:])
     UdbSyncRun.objects.filter(pk__in=stale_run_ids).delete()
 

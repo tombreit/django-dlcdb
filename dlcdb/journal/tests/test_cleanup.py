@@ -114,6 +114,27 @@ def test_events_and_tenant_entries_are_never_repeats(tenant):
     assert cleanup.repeat_groups() == []
 
 
+def test_a_repeat_of_the_two_entries_before_replaces_the_later():
+    first = _hr_run(0, 256, CONFLICTS)
+    _hr_run(10, 256, CONFLICTS)
+    other_source = _entry(15)
+    latest = _hr_run(20, 257, SHIFTED)
+
+    cleanup.collapse_repeat(latest)
+
+    assert _remaining() == {first.pk, other_source.pk, latest.pk}
+
+
+def test_a_repeat_of_only_the_entry_before_is_kept():
+    other = _hr_run(0, 256, ["[row 7] uuid=c Doe/Pat  UPDATED", *CONFLICTS], level=Level.SUCCESS)
+    first = _hr_run(10, 256, CONFLICTS)
+    latest = _hr_run(20, 256, CONFLICTS)
+
+    cleanup.collapse_repeat(latest)
+
+    assert _remaining() == {other.pk, first.pk, latest.pk}
+
+
 def test_removal_is_journaled_with_its_groups(make_user):
     user = make_user()
     for minutes in range(3):

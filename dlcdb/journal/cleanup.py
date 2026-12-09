@@ -11,7 +11,9 @@ Of each group of identical entries only the first and the most recent are
 kept: when the condition was first seen and that it was still going on.
 Events that each happened (imports, mails, admin actions) are never touched.
 
-Every cleanup leaves one journal entry about itself.
+Every cleanup leaves one journal entry about itself. Except ``collapse_repeat``,
+which the HR sync calls as it writes: the entry it removes is repeated by the
+one that replaces it.
 """
 
 import calendar
@@ -86,6 +88,17 @@ def repeat_groups():
         for entries in entries_by_key.values()
         if len(entries) > 2
     ]
+
+
+def collapse_repeat(entry):
+    """
+    Keep a series of identical entries at two, its first and its latest: when
+    ``entry``, just logged, repeats the two entries before it of its source,
+    the later of them goes. The latest then says that the condition still holds.
+    """
+    previous = list(JournalEntry.objects.filter(source=entry.source, tenant=entry.tenant).exclude(pk=entry.pk)[:2])
+    if len(previous) == 2 and all(_content_key(other) == _content_key(entry) for other in previous):
+        previous[0].delete()
 
 
 def months_before(moment, months):
