@@ -34,9 +34,12 @@ jobs:
         with:
           python-version: "3.13"
 
-      # The same target builds the docs locally and for the wheel (Makefile, `make docs`)
+      # The same target builds the docs locally and for the wheel (Makefile, `make docs`).
+      # pip builds python-ldap (django-auth-ldap), which needs the LDAP/SASL headers.
       - name: Docs
         run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet libldap2-dev libsasl2-dev
           pip install -r requirements/prod.txt
           npm ci --ignore-scripts --loglevel=error
           make docs

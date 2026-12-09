@@ -40,6 +40,9 @@ dependencies = [
     "django-filter",
     "icalendar",
     "plotly",
+    # Pulls in python-ldap, which PyPI has no wheels for: pip builds it, which
+    # needs libldap2-dev, libsasl2-dev, python3-dev and gcc.
+    "django-auth-ldap",
 ]
 
 [project.optional-dependencies]
@@ -55,9 +58,6 @@ docs = [
     "sphinx-togglebutton",
     # "roman-numerals-py",
 ]
-ldap = [
-    "django-auth-ldap",
-]
 # Only the container image serves via gunicorn; the Apache/mod_wsgi deployment
 # must not grow that dependency, hence a separate extra.
 container = [
@@ -70,7 +70,6 @@ dev = [
     "pytest-django",
     "pytest-cov",
     "pip-tools",
-    "django-auth-ldap",
     "Faker",
     # "django-debug-toolbar<6",  # As v6 introduced a db migration: https://github.com/django-commons/django-debug-toolbar/issues/2168
     "django-debug-toolbar",

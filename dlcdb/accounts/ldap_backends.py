@@ -4,9 +4,6 @@
 
 """
 The LDAP authentication backend, only used with AUTH_LDAP (dlcdb/settings/base.py).
-
-It lives apart from auth_backends.py, because django_auth_ldap is installed only
-with the `ldap` extra.
 """
 
 from django_auth_ldap.backend import LDAPBackend

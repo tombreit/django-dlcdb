@@ -34,8 +34,12 @@ jobs:
       # The same target builds and tries a release locally (Makefile, `make wheel`).
       # requirements/prod.txt is hashed, which puts the whole pip call into
       # --require-hashes mode: the unpinned build gets a call of its own.
+      # pip builds python-ldap (django-auth-ldap) here and again in the smoke
+      # test's venv, which needs the LDAP/SASL headers.
       - name: Wheel, built from the tag and tried on Python 3.12
         run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet libldap2-dev libsasl2-dev
           pip install -r requirements/prod.txt
           pip install build
           make wheel TAG="$GITHUB_REF_NAME" SMOKE_PYTHON=python3.12

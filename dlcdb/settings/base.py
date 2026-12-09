@@ -555,8 +555,7 @@ PERSON_IMAGE_UPLOAD_DIR = "person_images"
 # ]
 
 # LDAP / Active Directory login (https://django-auth-ldap.readthedocs.io/), switched on by
-# AUTH_LDAP in .env. django-auth-ldap and python-ldap come only with the `ldap` extra, so
-# they are imported here and not at the top.
+# AUTH_LDAP in .env.
 if env("AUTH_LDAP"):
     import ldap
     from django_auth_ldap.config import ActiveDirectoryGroupType, LDAPGroupQuery, LDAPSearch, PosixGroupType

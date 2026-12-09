@@ -13,10 +13,7 @@ import os
 import subprocess
 import sys
 
-import pytest
 from django.conf import settings
-
-pytest.importorskip("django_auth_ldap", reason="django-auth-ldap comes with the `ldap` extra")
 
 LDAP_ENV = {
     "DJANGO_DEBUG": "false",

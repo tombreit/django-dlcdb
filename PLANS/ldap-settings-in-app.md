@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # LDAP settings in the app: from `.env` into DLCDB
 
-**Status:** batch 0 (this plan); next: batch 1, LDAP support always installed. Started 2026-12-09, a second review merged the same day. This is a living document.
+**Status:** batch 1 done; next: batch 2, encrypted secrets. Started 2026-12-09, a second review merged the same day. This is a living document.
 
 ## The goal
 
@@ -205,7 +205,7 @@ Decide in the batch, ask when it is the user's call.
 ## Progress
 
 - [x] **0.** This plan.
-- [ ] **1.** LDAP support always installed.
+- [x] **1.** LDAP support always installed.
 - [ ] **2.** Encrypted secrets.
 - [ ] **3.** The LDAP settings page.
 - [ ] **4.** The LDAP groups list.

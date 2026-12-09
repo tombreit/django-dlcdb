@@ -80,9 +80,8 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 WORKDIR /app
 
-# Runtime libraries only. libldap2/libsasl2-2 are needed because the venv's
-# compiled python-ldap links against them -- without these the image dies on
-# import the moment someone sets AUTH_LDAP=true.
+# Runtime libraries only: the venv's compiled python-ldap links against
+# libldap2 and libsasl2-2.
 RUN apt-get update --yes --quiet \
     && apt-get install --yes --quiet --no-install-recommends \
       bash \

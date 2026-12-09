@@ -6,7 +6,7 @@
 
 # include .env
 
-default_requirements_file = requirements/prod-ldap.txt
+default_requirements_file = requirements/prod.txt
 
 help:
 	@echo "requirements - check style with black, flake8, sort python with isort, and indent html"
@@ -23,9 +23,8 @@ requirements:
 	mkdir -p requirements
 	python3 -m pip install --upgrade pip-tools pip wheel setuptools
 	python3 -m piptools compile --upgrade --generate-hashes --allow-unsafe --strip-extras --extra docs              -o requirements/prod.txt pyproject.toml
-	python3 -m piptools compile --upgrade --generate-hashes --allow-unsafe --strip-extras --extra docs --extra ldap -o requirements/prod-ldap.txt pyproject.toml
 	python3 -m piptools compile --upgrade --generate-hashes --allow-unsafe --strip-extras --extra docs --extra dev  -o requirements/dev.txt pyproject.toml
-	python3 -m piptools compile --upgrade --generate-hashes --allow-unsafe --strip-extras --extra docs --extra ldap --extra container -o requirements/container.txt pyproject.toml
+	python3 -m piptools compile --upgrade --generate-hashes --allow-unsafe --strip-extras --extra docs --extra container -o requirements/container.txt pyproject.toml
 	ln -s --force  $(default_requirements_file) requirements.txt
 
 tests:

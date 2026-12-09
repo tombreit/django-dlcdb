@@ -8,7 +8,7 @@ Try it and develop](setup.md#try-it-and-develop).
 ## Dependencies and lock files
 
 `pyproject.toml` lists the direct dependencies, mostly without versions (Django
-is pinned exactly), and the extras `docs`, `ldap`, `container` and `dev`. A
+is pinned exactly), and the extras `docs`, `container` and `dev`. A
 wheel declares exactly these, so `pip install dlcdb` takes the newest matching
 versions.
 
@@ -17,23 +17,22 @@ every package, including the indirect ones, for one combination of extras:
 
 | File | Extras | Used by |
 |---|---|---|
-| `prod.txt` | `docs` | source installations without LDAP, GitHub Pages, the release workflow |
-| `prod-ldap.txt` | `docs`, `ldap` | source installations with LDAP (`requirements.txt` links here) |
+| `prod.txt` | `docs` | source installations (`requirements.txt` links here), GitHub Pages, the release workflow |
 | `dev.txt` | `docs`, `dev` | development, also in a container (`--build-arg REQUIREMENTS=dev`) |
-| `container.txt` | `docs`, `ldap`, `container` | the container image |
+| `container.txt` | `docs`, `container` | the container image |
 
-`make requirements` compiles all four and **upgrades every pin**. To add or
+`make requirements` compiles all three and **upgrades every pin**. To add or
 remove a dependency without upgrading anything else, run the pip-compile
 commands of the `Makefile` without `--upgrade`: pip-compile then keeps the
 existing pins.
 
 A pip installation does not see these files. To install a release with exactly
 its locked versions, for example when a newer dependency breaks something, add
-them as constraints (`prod.txt` without LDAP):
+them as constraints:
 
 ```bash
-pip install "dlcdb[ldap] @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl" \
-    --constraint https://raw.githubusercontent.com/tombreit/django-dlcdb/vX.Y.Z/requirements/prod-ldap.txt
+pip install "dlcdb @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl" \
+    --constraint https://raw.githubusercontent.com/tombreit/django-dlcdb/vX.Y.Z/requirements/prod.txt
 ```
 
 The static files in the wheel were collected with these versions, too.
@@ -116,7 +115,8 @@ podman run --rm -it --publish 8000:8000 --env DEBIAN_FRONTEND=noninteractive \
 ```
 
 ```bash
-apt-get update && apt-get install -y --no-install-recommends python3 python3-venv
+apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
+    libldap2-dev libsasl2-dev python3-dev gcc
 mkdir /srv/dlcdb && cd /srv/dlcdb
 python3 -m venv venv
 venv/bin/pip install /release/dist/dlcdb-X.Y.Z-py3-none-any.whl
@@ -129,16 +129,16 @@ venv/bin/python -m dlcdb dlcdb_init
 Variants:
 
 - Python 3.12, the lowest supported version and the one the workflow tests:
-  image `docker.io/library/python:3.12-slim`, without the `apt-get` line
+  image `docker.io/library/python:3.12-slim`, `apt-get install` only
+  `libldap2-dev libsasl2-dev gcc`
 - locked versions: `pip install … --constraint /release/src/requirements/prod.txt`
-- LDAP: `apt-get install` also `libldap2-dev libsasl2-dev python3-dev gcc`,
-  `pip install "/release/dist/dlcdb-X.Y.Z-py3-none-any.whl[ldap]"`
 
 **c) Update from the last release** `vX.Y.Z` to the candidate, in a container
 started as in b):
 
 ```bash
-apt-get update && apt-get install -y --no-install-recommends python3 python3-venv
+apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
+    libldap2-dev libsasl2-dev python3-dev gcc
 mkdir /srv/dlcdb && cd /srv/dlcdb
 python3 -m venv venv
 venv/bin/pip install "dlcdb @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl"

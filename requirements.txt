@@ -1,1 +1,1 @@
-requirements/prod-ldap.txt
+requirements/prod.txt

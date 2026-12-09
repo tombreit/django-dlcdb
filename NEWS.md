@@ -8,6 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 
 *Latest news top*
 
+* LDAP support is always installed: pip builds `python-ldap` on every installation, which needs `libldap2-dev libsasl2-dev python3-dev gcc`; drop `[ldap]` from the pip command, and use `requirements/prod.txt` instead of `prod-ldap.txt`
 * Groups: tenants are assigned only in the tenant matrix (*Settings › Tenants*); a group's page and the admin's tenant form list them
 * LDAP: two new required `.env` variables say where the groups to mirror are, `AUTH_LDAP_GROUPS_DN` and `AUTH_LDAP_GROUP_FILTER`. Active Directory: the users DN and `(objectClass=group)`, as before; Univention: `cn=groups,…` and `(objectClass=posixGroup)`, which makes mirroring work there
 * LDAP: an account logs in through LDAP or with a DLCDB password, not both: its first login through LDAP removes the DLCDB password, and the user page sets none for an account without one

@@ -10,9 +10,6 @@ in, what it does to a local password, and whether its session still gets it.
 from types import SimpleNamespace
 
 import pytest
-
-pytest.importorskip("django_auth_ldap", reason="django-auth-ldap comes with the `ldap` extra")
-
 from django_auth_ldap.backend import _LDAPUser
 
 from dlcdb.accounts.ldap_backends import EmailLDAPBackend

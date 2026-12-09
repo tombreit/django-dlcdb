@@ -135,9 +135,9 @@ podman run --name dlcdb-huey ... dlcdb huey
 Each [GitHub release](https://github.com/tombreit/django-dlcdb/releases)
 carries a wheel. Like the container image it contains the frontend assets, the
 compiled message catalog and the rendered handbook, so **installing it needs
-neither npm nor gettext nor Sphinx**, only Python. The static files come
-collected, so there is no `collectstatic` step either. For LDAP, pip builds
-`python-ldap`, which needs `libldap2-dev libsasl2-dev python3-dev gcc`.
+neither npm nor gettext nor Sphinx**, only Python and what pip needs to build
+`python-ldap` (the LDAP login): `libldap2-dev libsasl2-dev python3-dev gcc`.
+The static files come collected, so there is no `collectstatic` step either.
 
 A pip installation keeps its `.env` and `data/` (database, media files) in one
 directory, the instance directory. The management command `dlcdb_init` writes a
@@ -157,7 +157,8 @@ podman run --rm -it --publish 8000:8000 --env DEBIAN_FRONTEND=noninteractive \
 In the container:
 
 ```bash
-apt-get update && apt-get install -y --no-install-recommends python3 python3-venv
+apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
+    libldap2-dev libsasl2-dev python3-dev gcc
 mkdir /srv/dlcdb && cd /srv/dlcdb
 python3 -m venv venv
 venv/bin/pip install "dlcdb @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl"
@@ -180,14 +181,12 @@ of the repository, another venv or other files. Run the commands as that user:
 ```bash
 cd /srv/dlcdb
 python3 -m venv venv
-venv/bin/pip install "dlcdb[ldap] @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl"
+venv/bin/pip install "dlcdb @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl"
 venv/bin/python -m dlcdb dlcdb_init  # writes .env (with a fresh secret key), manage.py, wsgi.py, README.md
 # edit .env
 ./manage.py migrate
 ./manage.py createsuperuser
 ```
-
-Without LDAP, leave out `[ldap]`.
 
 Then log in as that superuser and follow [Erste Schritte](../guides/erste_schritte.md): tenants, groups and users are set up in DLCDB itself.
 
@@ -205,7 +204,7 @@ source installation, with `/srv/dlcdb/wsgi.py` (written by `dlcdb_init`) as
 
 ```bash
 cd /srv/dlcdb
-venv/bin/pip install "dlcdb[ldap] @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl"
+venv/bin/pip install "dlcdb @ https://github.com/tombreit/django-dlcdb/releases/download/vX.Y.Z/dlcdb-X.Y.Z-py3-none-any.whl"
 ./manage.py dlcdb_init  # adds files that are new in this release
 # The task runner writes to the database every minute; stop it while the
 # migrations run, so they don't compete for the write lock.
@@ -223,7 +222,7 @@ touch wsgi.py
 - Python >= 3.12 (see `pyproject.toml`)
 - Django 6.x (installed via the requirements files)
 - npm
-- for LDAP: libldap2-dev libsasl2-dev
+- libldap2-dev libsasl2-dev python3-dev gcc, to build python-ldap
 
 ### Development setup
 
@@ -289,10 +288,7 @@ releases are described in [Development](development.md).
 ### Production
 
 :::{warning}
-Be sure to use one of the production requirement files:
-
-* `requirements/prod.txt`
-* `requirements/prod-ldap.txt`
+Be sure to use the production requirements file, `requirements/prod.txt`.
 :::
 
 #### Task runner unit
@@ -335,7 +331,7 @@ npm install
 npm run build
 source /path/to/dlcdb/venv/bin/activate
 pip install --upgrade pip setuptools wheel
-pip install -r requirements/prod-ldap.txt  # requirements/prod.txt
+pip install -r requirements/prod.txt
 python manage.py collectstatic --noinput
 # The task runner writes to the database every minute; stop it while the
 # migrations run, so they don't compete for the write lock.
