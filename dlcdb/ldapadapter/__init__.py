@@ -5,7 +5,7 @@
 """
 DLCDB's wrapper around python-ldap and django-auth-ldap: the LDAP settings
 (Settings › LDAP, ``LdapConfiguration``), the login through LDAP
-(``backends.EmailLDAPBackend``) and the group search (``directory``).
+(``backends.EmailLDAPBackend``), and the group search and the Test (``directory``).
 
 - Nothing outside this app imports ``ldap`` or ``django_auth_ldap``. The other apps
   ask through the functions in ``models.py`` (``is_enabled``, ``is_ldap_account``,

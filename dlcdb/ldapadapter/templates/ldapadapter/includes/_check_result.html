@@ -1,0 +1,69 @@
+{% load i18n %}
+{# SPDX-FileCopyrightText: Thomas Breitner #}
+{# SPDX-License-Identifier: EUPL-1.2 #}
+{% comment %}
+The Test's result (views.check): the fields to fix first, or why the directory
+can't be read, or what it says (directory.check). Never the password.
+{% endcomment %}
+<div class="mt-3">
+  {% if form.errors %}
+    <div class="alert alert-warning mb-0">
+      {% translate "Fix these fields first:" %}
+      <ul class="mb-0">
+        {% for field in form %}
+          {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% elif failure %}
+    <div class="alert alert-danger mb-0">{{ failure }}</div>
+  {% else %}
+    <p class="text-success mb-2">
+      <i class="bi bi-check-circle"></i>
+      {% blocktranslate count counter=result.group_count %}The bind works; the group search finds {{ counter }} group.{% plural %}The bind works; the group search finds {{ counter }} groups.{% endblocktranslate %}
+    </p>
+    {% if result.dn %}
+      <dl class="small mb-0">
+        <dt>{% translate "DN" %}</dt>
+        <dd class="text-break">{{ result.dn }}</dd>
+        <dt>{% translate "Login" %}</dt>
+        <dd>
+          {% if not result.mail %}
+            {% translate "Refused: the entry has no email address." %}
+          {% elif result.may_log_in %}
+            {% if result.superuser %}{% translate "Allowed, as a superuser" %}{% elif result.staff %}{% translate "Allowed, with the Staff flag" %}{% else %}{% translate "Allowed" %}{% endif %}
+          {% else %}
+            {% translate "Refused: in none of the login, staff and superuser groups." %}
+          {% endif %}
+        </dd>
+        <dt>{% translate "LDAP groups" %}</dt>
+        <dd>
+          {% for name, mirrored in result.groups %}
+            {{ name }}{% if mirrored %} <span class="badge text-bg-secondary">{% translate "mirrored" %}</span>{% endif %}{% if not forloop.last %}, {% endif %}
+          {% empty %}
+            {% translate "None found by the group search." %}
+          {% endfor %}
+        </dd>
+        <dt>{% translate "DLCDB account" %}</dt>
+        <dd class="mb-0">
+          {% if result.account %}
+            {{ result.account }}
+            {% if result.account.has_usable_password %}
+              <div>{% translate "Has a local password: logging in with it stays local; the first login through LDAP removes it." %}</div>
+            {% endif %}
+          {% elif result.mail %}
+            {% blocktranslate with mail=result.mail %}None yet: the first login creates {{ mail }}.{% endblocktranslate %}
+          {% else %}
+            —
+          {% endif %}
+          {% if result.account_name_taken_by %}
+            <div class="text-danger">{% blocktranslate with name=result.account_name other=result.account_name_taken_by %}The account name “{{ name }}” is the username of {{ other }}: the login fails.{% endblocktranslate %}</div>
+          {% endif %}
+        </dd>
+      </dl>
+    {% elif result.username %}
+      <p class="mb-0">{% blocktranslate with user=result.username %}The user search finds no single entry for “{{ user }}”: none, or several. A failed search is in the journal.{% endblocktranslate %}</p>
+    {% endif %}
+  {% endif %}
+</div>

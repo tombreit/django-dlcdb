@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # LDAP settings in the app: from `.env` into DLCDB
 
-**Status:** batches 1 to 4 done; next: batch 5, the Test button. Started 2026-12-09, a second review merged the same day. This is a living document.
+**Status:** batches 1 to 5 done; next: batch 6, the wrap-up. Started 2026-12-09, a second review merged the same day. This is a living document.
 
 ## The goal
 
@@ -206,7 +206,7 @@ Decide in the batch, ask when it is the user's call. None open.
 - [x] **2.** Encrypted secrets.
 - [x] **3.** The LDAP settings page.
 - [x] **4.** The LDAP groups list.
-- [ ] **5.** The Test button.
+- [x] **5.** The Test button.
 - [ ] **6.** Wrap-up.
 
 ## Decided during implementation
@@ -232,5 +232,12 @@ Decide in the batch, ask when it is the user's call. None open.
   - The tick question names the group's active accounts with a password; LDAP accounts already in it join or leave at their next login.
   - The links (the groups list, a mirrored group's members card, New group) show when LDAP is on and the user has all three rights (`views_ldap_groups.show_link`).
   - NEWS: the tick step joined batch 3's line, since both ship in one release.
+- **Batch 5:**
+  - The Test checks the form as if LDAP were on: a login needs every field. The fields to fix are listed in the result card; the form's own errors show at Save.
+  - It is a small form of its own in the sidebar, so Enter in its user field tests instead of saving. It includes the settings form by its id (set in `detail_form_class`).
+  - `directory.check` runs the group search first (the bind and the count), then `_LDAPUser` on a connection of its own; both are unbound. `group_names` takes the unsaved settings for it.
+  - A user search that finds none or several entries shows as "no single entry"; the library journals a failed one.
+  - The DLCDB account is named, not linked: `ldapadapter` doesn't link into `accounts`.
+  - NEWS: "with a Test before saving" joined batch 3's line.
 
 ## Findings on the way

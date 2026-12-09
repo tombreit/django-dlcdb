@@ -10,4 +10,5 @@ app_name = "ldapadapter"
 
 urlpatterns = [
     path("", views.configuration, name="configuration"),
+    path("check/", views.check, name="check"),
 ]
