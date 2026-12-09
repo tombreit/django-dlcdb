@@ -8,6 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 
 *Latest news top*
 
+* HR sync: every run is in the journal, unchanged ones as *Info*, a series of identical runs as its first and latest entry; *Settings › HR sync runs* and the permission `dataexchange.view_udbsyncrun` are gone, the HR sync page lists the latest runs from the journal
 * ⚡ LDAP is set up on *Settings › LDAP* (superusers only, with a Test before saving), no longer in `.env`. Before the update, make sure a superuser can log in without LDAP (`createsuperuser`, `changepassword`): the update logs out every LDAP user, and LDAP logins fail until the values are entered there. Then tick the groups `AUTH_LDAP_MIRROR_GROUPS` named on *Settings › Groups and permissions › LDAP groups*, and delete the LDAP lines from `.env`, which hold the bind password in plain text
 * The HR API token and the LDAP bind password are stored encrypted with `SECRET_KEY`: to change `SECRET_KEY`, put the old one into `SECRET_KEY_FALLBACKS` in `.env` until the HR API sync and the LDAP settings have each been saved once
 * LDAP support is always installed: pip builds `python-ldap` on every installation, which needs `libldap-dev libsasl2-dev python3-dev gcc`; drop `[ldap]` from the pip command, and use `requirements/prod.txt` instead of `prod-ldap.txt`

@@ -23,5 +23,5 @@ def task_import_udb_persons():
     try:
         import_udb_persons()
     except UdbSyncError:
-        # Already logged and stored as a failed sync run, with the reason.
+        # Already logged and journaled as a failed run, with the reason.
         pass

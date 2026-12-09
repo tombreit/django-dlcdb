@@ -37,7 +37,7 @@ from dlcdb.journal.cleanup import collapse_repeat
 from dlcdb.journal.models import JournalEntry
 from dlcdb.theme.similar import comparable_name
 
-from .models import JOURNAL_LEVELS, UdbSyncConfiguration, UdbSyncRun
+from .models import JOURNAL_LEVELS, UdbSyncConfiguration
 from .reporting import OperationReport, Outcome
 
 logger = logging.getLogger(__name__)
@@ -51,9 +51,8 @@ class UdbSyncError(Exception):
 # hung UDB instance from blocking the periodic huey task indefinitely.
 UDB_REQUEST_TIMEOUT = 30
 
-# How many UdbSyncRun rows to keep. The periodic task runs every 10 minutes, so
-# without pruning the table would grow ~144 rows/day.
-MAX_STORED_SYNC_RUNS = 50
+# The journal is the HR sync's log: an entry per run (`_journal_run`).
+JOURNAL_SOURCE = "dataexchange.hr_sync"
 
 # Code-owned request filters. These are stable business rules, not per-deploy
 # config: only contracts in an active/checked-out state, and never test-data
@@ -251,43 +250,37 @@ def import_udb_persons():
                 logger.error(f"Failed to import UDB contract {identifier}: {exc}", extra={"journal": False})
                 report.add(row=index, identifier=identifier, outcome=Outcome.ERROR, detail=str(exc))
     except Exception as exc:
-        # A run-level failure (no url, unreachable server, bad JSON). Record it as
-        # a failed run so the reason survives, then re-raise for the caller.
-        # Not journaled: the run's journal entry ("sync_failed") carries the reason.
+        # A run-level failure (no url, unreachable server, bad JSON): journaled as a
+        # failed run so the reason survives, then re-raised for the caller. The log
+        # line is not journaled: the run's entry ("sync_failed") carries the reason.
         logger.error(f"[UDB] sync failed: {exc}", extra={"journal": False})
         report.add(row=0, identifier="<sync>", outcome=Outcome.ERROR, detail=str(exc))
-        _store_run(report, event="sync_failed")
+        _journal_run(report, event="sync_failed")
         raise
 
     logger.info(f"[UDB] {report.counts_summary()}")
-    _store_run(report, event="synced")
+    _journal_run(report, event="synced")
     return report
 
 
-def _store_run(report, *, event):
+def _journal_run(report, *, event):
     """
-    Persist the report as a UdbSyncRun, journal it, and prune to the most
-    recent runs.
-
-    Every run is journaled, so the latest entry says that the sync runs. A run
+    Journal every run, so the latest entry says that the sync runs. A run
     that left every person unchanged is INFO, below the runs that changed
     something. A run that repeats the two before it replaces the later one: the
     144 quiet runs of a day leave two entries, and a missing room or a failing
     contract shows when it was first seen and that it still is.
     """
-    run = report.persist(UdbSyncRun())
     unchanged = all(row.outcome is Outcome.UNCHANGED for row in report.rows)
     entry = JournalEntry.objects.log(
-        source=run.journal_source,
+        source=JOURNAL_SOURCE,
         event=event,
         level=JournalEntry.Level.INFO if unchanged else JOURNAL_LEVELS.get(report.level, JournalEntry.Level.INFO),
-        summary=run.summary,
-        body=run.messages,
-        subject=run,
+        summary=report.counts_summary(),
+        # Unchanged rows without a note only with DEBUG, like an import's log.
+        body=report.detailed(verbose=settings.DEBUG),
     )
     collapse_repeat(entry)
-    stale_run_ids = list(UdbSyncRun.objects.values_list("pk", flat=True)[MAX_STORED_SYNC_RUNS:])
-    UdbSyncRun.objects.filter(pk__in=stale_run_ids).delete()
 
 
 def _fetch_contracts(url_request):
@@ -295,7 +288,7 @@ def _fetch_contracts(url_request):
     Fetch and parse the UDB response, returning the list of contracts.
 
     A source that cannot be read raises ``UdbSyncError``, whose message says
-    why: the sync run stores it, so nobody needs the traceback.
+    why: the run's journal entry carries it, so nobody needs the traceback.
     """
     url = url_request.full_url
     try:

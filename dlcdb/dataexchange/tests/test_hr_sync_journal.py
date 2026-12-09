@@ -12,7 +12,6 @@ from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from dlcdb.dataexchange import udb_sync
-from dlcdb.dataexchange.models import UdbSyncRun
 from dlcdb.journal.models import JournalEntry
 
 from .test_udb_sync import _contract, _enable_sync, _run_with_payload
@@ -28,16 +27,15 @@ def test_run_with_changes_adds_one_entry():
 
     _run_with_payload(ADA)
 
-    run = UdbSyncRun.objects.get()
     entry = JournalEntry.objects.get()
     assert entry.source == "dataexchange.hr_sync"
     assert entry.event == "synced"
     assert entry.level == Level.SUCCESS
-    assert entry.summary == run.summary == "1 created"
-    assert entry.body == run.messages
+    assert entry.summary == "1 created"
+    assert "Lovelace/Ada  CREATED" in entry.body
     assert entry.user is None
     assert entry.tenant is None
-    assert entry.content_object == run
+    assert entry.content_object is None
 
 
 def _journaled_run(payload):

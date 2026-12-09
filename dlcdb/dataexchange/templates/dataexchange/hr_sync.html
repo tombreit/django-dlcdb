@@ -5,8 +5,9 @@
 
 {% comment %}
 Settings › HR API sync configuration: the shared settings form, "Sync now" in the
-header (outside the form, a POST of its own), and the latest runs with their notes.
-A run's notes list the changed and failed contracts and the rooms DLCDB lacks.
+header (outside the form, a POST of its own), and the latest runs with their notes,
+from the journal. A run's notes list the changed and failed contracts and the rooms
+DLCDB lacks.
 {% endcomment %}
 
 {% block detail_form_fields %}
@@ -30,29 +31,28 @@ A run's notes list the changed and failed contracts and the rooms DLCDB lacks.
 {% endblock object_tools %}
 
 {% block detail_sidebar %}
-  {% if perms.dataexchange.view_udbsyncrun %}
-    <section class="card card-filled mb-3">
-      <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-clock-history text-primary"></i>
-        <h2 class="h6 mb-0">{% translate "Latest runs" %}</h2>
-      </div>
-      <div class="card-body">
-        {% for run in runs %}
-          <details class="mb-2">
-            <summary>
-              <span class="badge text-bg-{% if run.status == "error" %}danger{% elif run.status == "warning" %}warning{% else %}success{% endif %}">{{ run.get_status_display }}</span>
-              <span class="small text-muted">{{ run.created_at|date:"Y-m-d H:i" }}</span>
-              <div class="small">{{ run.summary|default:"—" }}</div>
-            </summary>
-            <div class="small font-monospace mt-1 text-break" style="white-space: pre-line;">{{ run.messages|default:"—" }}</div>
-          </details>
-        {% empty %}
-          <p class="text-muted mb-0">{% translate "No runs yet." %}</p>
-        {% endfor %}
-        {% if perms.journal.view_journalentry %}
-          <a class="small" href="{% url 'journal:index' %}?source=dataexchange.hr_sync">{% translate "HR sync entries in the journal" %}</a>
-        {% endif %}
-      </div>
-    </section>
-  {% endif %}
+  <section class="card card-filled mb-3">
+    <div class="card-header d-flex align-items-center gap-2">
+      <i class="bi bi-clock-history text-primary"></i>
+      <h2 class="h6 mb-0">{% translate "Latest runs" %}</h2>
+    </div>
+    <div class="card-body">
+      {% for entry in entries %}
+        <details class="mb-2">
+          <summary>
+            {% include "journal/includes/_level_badge.html" %}
+            <span class="small text-muted">{{ entry.timestamp|date:"Y-m-d H:i" }}</span>
+            <div class="small">{{ entry.summary|default:"—" }}</div>
+          </summary>
+          <div class="small font-monospace mt-1 text-break" style="white-space: pre-line;">{{ entry.body|default:"—" }}</div>
+        </details>
+      {% empty %}
+        <p class="text-muted mb-2">{% translate "No runs yet." %}</p>
+      {% endfor %}
+      <p class="small text-muted mb-1">{% translate "Identical runs in a row show as their first and their latest." %}</p>
+      {% if perms.journal.view_journalentry %}
+        <a class="small" href="{% url 'journal:index' %}?source=dataexchange.hr_sync">{% translate "HR sync entries in the journal" %}</a>
+      {% endif %}
+    </div>
+  </section>
 {% endblock detail_sidebar %}

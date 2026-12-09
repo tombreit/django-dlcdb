@@ -11,7 +11,7 @@ from dlcdb.tenants.admin import TenantScopedAdmin
 from .csv_export import EXPORT_RELATIONS, csv_response
 from .forms import ImporterAdminForm, RemoverListAdminForm
 from .importer import IMPORT_ERRORS, import_error_message, run_device_import
-from .models import ImporterList, RemoverList, UdbSyncConfiguration, UdbSyncRun
+from .models import ImporterList, RemoverList, UdbSyncConfiguration
 from .remover import set_removed_record
 
 
@@ -164,18 +164,7 @@ class UdbSyncConfigurationAdmin(admin.ModelAdmin):
         from .tasks import task_import_udb_persons
 
         task_import_udb_persons()
-        messages.info(request, "HR API sync has been enqueued. See the HR sync runs list for the result.")
-
-
-@admin.register(UdbSyncRun)
-class UdbSyncRunAdmin(admin.ModelAdmin):
-    list_display = ["created_at", "status", "summary"]
-    list_filter = ["status"]
-    readonly_fields = ["status", "summary", "messages", "created_at", "modified_at"]
-
-    def has_add_permission(self, request):
-        # Runs are created by the sync, never by hand.
-        return False
+        messages.info(request, "HR API sync has been enqueued. See the journal for the result.")
 
 
 @admin.register(RemoverList)

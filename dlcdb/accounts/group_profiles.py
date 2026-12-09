@@ -82,7 +82,6 @@ GROUP_PROFILES = (
             "licenses.change_licensesconfiguration",
             "dataexchange.view_udbsyncconfiguration",
             "dataexchange.change_udbsyncconfiguration",
-            "dataexchange.view_udbsyncrun",
             *_crud("tenants", "tenant", actions=("view", "add", "change", "delete")),
             "journal.view_journalentry",
             "journal.delete_journalentry",

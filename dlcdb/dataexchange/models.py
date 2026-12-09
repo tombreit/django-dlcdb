@@ -8,7 +8,6 @@ from pathlib import Path
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
@@ -27,8 +26,7 @@ class OperationLogBase(AuditBaseModel):
 
     The audit ``user``/``username`` is whoever uploaded the file: they own the
     run, so it is stamped once on creation and never overwritten later (e.g. by
-    the confirm step). Runs nobody triggered, like the scheduled HR sync, leave
-    it empty.
+    the confirm step).
     """
 
     class Status(models.TextChoices):
@@ -300,23 +298,3 @@ class UdbSyncConfiguration(SingletonBaseModel):
             raise ValidationError(
                 {"room_number_replacement": _("Invalid replacement: %(error)s") % {"error": error}}
             ) from error
-
-
-class UdbSyncRun(OperationLogBase):
-    """One stored result per UDB sync run.
-
-    The sync runs headless (periodic huey task / admin action), so there is no
-    uploaded file row to hang the log on like the import/remove workflows have.
-    Each run — successful or failed — gets its own row here, keeping a short
-    history so a transient failure is not lost on the next run.
-    """
-
-    journal_source = "dataexchange.hr_sync"
-
-    class Meta:
-        verbose_name = _("HR sync run")
-        verbose_name_plural = _("HR sync runs")
-        ordering = ["-created_at"]
-
-    def __str__(self):
-        return f"HR API Sync Run {timezone.localtime(self.created_at):%Y-%m-%d %H:%M} ({self.status or 'pending'})"

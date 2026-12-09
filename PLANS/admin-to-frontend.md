@@ -40,7 +40,7 @@ Shown only with the Staff flag. Each comes from the `navigation.py` of the app n
 - [ ] **SAP comparison:** the upload, during an inventory. Einstellungen › SAP-Abgleich, `admin:inventory_saplist_changelist`, `core.change_inventory` (inventory). The comparison result page is in the frontend (`inventory:compare-sap-list`).
 - [ ] **Room reconcile:** the upload of an Archibus CSV (`core.RoomReconcile`). Einstellungen › Raumabgleich, `admin:core_roomreconcile_changelist`, `core.view_roomreconcile` (rooms). The rooms list links the admin too; the result page is in the frontend (`rooms:reconcile`).
 - [ ] **Record attachments (`core.Attachment`):** Einstellungen › Record-Anhänge, `admin:core_attachment_changelist`, `core.view_attachment` (core).
-- [ ] **HR sync runs:** the full list of up to 50 (`dataexchange.UdbSyncRun`). Einstellungen › HR-Sync-Läufe, `admin:dataexchange_udbsyncrun_changelist`, `dataexchange.view_udbsyncrun` (dataexchange). The HR sync settings page shows the latest 5 with their notes.
+- [x] **HR sync runs:** the journal is their list (`?source=dataexchange.hr_sync`), every run in it; the HR sync settings page shows the latest five from there. `UdbSyncRun`, its admin and the menu entry are gone (2026-12-09).
 - [ ] **Admin history (`LogEntry`):** Einstellungen › Admin-Historie, `admin:admin_logentry_changelist`, `admin.view_logentry` (core).
 
 ## Admin only, without a menu entry

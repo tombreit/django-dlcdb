@@ -30,8 +30,9 @@ from django.core.files.storage import default_storage
 from dlcdb.core.models import Device, DeviceType, LentRecord, OrganizationalPosition, Person, Room
 from dlcdb.core.tests.testingutils import establish_state
 from dlcdb.dataexchange import tasks, udb_sync
-from dlcdb.dataexchange.models import UdbSyncConfiguration, UdbSyncRun
+from dlcdb.dataexchange.models import UdbSyncConfiguration
 from dlcdb.dataexchange.reporting import Outcome
+from dlcdb.journal.models import JournalEntry
 from dlcdb.licenses.models import LicensesConfiguration
 from dlcdb.notifications.models import Subscription
 
@@ -290,10 +291,6 @@ def test_a_room_dlcdb_does_not_have_is_noted_and_the_person_gets_none():
     assert report.rows[0].detail == "HR room Gü-999-01 → G999: no such room in DLCDB"
     assert report.level == "success"
     assert Person.objects.get(udb_person_uuid="uuid-1").room is None
-
-    # An unchanged run still names the missing room in its stored log.
-    assert _run_with_payload(payload).counts[Outcome.UNCHANGED] == 1
-    assert "HR room Gü-999-01 → G999: no such room in DLCDB" in UdbSyncRun.objects.first().messages
 
 
 @pytest.mark.django_db
@@ -611,32 +608,7 @@ def test_unchanged_person_writes_no_history():
     assert _person_log_entries().count() == before
 
 
-# --- run persistence ----------------------------------------------------------
-
-
-@pytest.mark.django_db
-def test_successful_run_is_persisted():
-    _enable_sync()
-    _run_with_payload({"results": {"contracts": [_contract("uuid-1", "Ada", "Lovelace", email="ada@example.org")]}})
-
-    run = UdbSyncRun.objects.latest("created_at")
-    assert run.status == "success"
-    assert "1 created" in run.summary
-    assert run.messages
-
-
-@pytest.mark.django_db
-def test_failed_run_is_persisted_with_reason_and_reraises():
-    _enable_sync()
-    with (
-        mock.patch.object(udb_sync, "_fetch_contracts", side_effect=RuntimeError("UDB unreachable")),
-        pytest.raises(RuntimeError),
-    ):
-        udb_sync.import_udb_persons()
-
-    run = UdbSyncRun.objects.latest("created_at")
-    assert run.status == "error"
-    assert "UDB unreachable" in run.messages
+# --- failed runs --------------------------------------------------------------
 
 
 @pytest.mark.django_db
@@ -650,10 +622,10 @@ def test_a_rejected_request_fails_the_run_with_the_server_reason():
     ):
         udb_sync.import_udb_persons()
 
-    run = UdbSyncRun.objects.latest("created_at")
-    assert run.status == "error"
-    assert "HTTP 400 Bad Request" in run.messages
-    assert "no field object configured for resources" in run.messages
+    entry = JournalEntry.objects.get(source=udb_sync.JOURNAL_SOURCE)
+    assert entry.event == "sync_failed"
+    assert "HTTP 400 Bad Request" in entry.body
+    assert "no field object configured for resources" in entry.body
 
 
 @pytest.mark.django_db
@@ -662,25 +634,7 @@ def test_the_task_records_a_failing_hr_source_without_raising():
     with mock.patch.object(udb_sync, "_fetch_contracts", side_effect=udb_sync.UdbSyncError("UDB unreachable")):
         tasks.task_import_udb_persons.call_local()
 
-    assert UdbSyncRun.objects.latest("created_at").status == "error"
-
-
-@pytest.mark.django_db
-def test_runs_are_pruned_to_the_limit(settings):
-    _enable_sync()
-    payload = {"results": {"contracts": [_contract("uuid-1", "Ada", "Lovelace", email="ada@example.org")]}}
-
-    for _ in range(udb_sync.MAX_STORED_SYNC_RUNS + 5):
-        _run_with_payload(payload)
-
-    assert UdbSyncRun.objects.count() == udb_sync.MAX_STORED_SYNC_RUNS
-
-
-def test_a_run_is_titled_in_local_time(settings):
-    settings.TIME_ZONE = "Europe/Berlin"
-    run = UdbSyncRun(status="success", created_at=datetime.datetime(2026, 11, 9, 23, 15, tzinfo=datetime.UTC))
-
-    assert str(run) == "HR API Sync Run 2026-11-10 00:15 (success)"
+    assert JournalEntry.objects.get(source=udb_sync.JOURNAL_SOURCE).event == "sync_failed"
 
 
 # --- image change detection ---------------------------------------------------

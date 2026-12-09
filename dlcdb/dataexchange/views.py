@@ -26,6 +26,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST
 
 from dlcdb.core.utils.htmx import htmx_permission_required
+from dlcdb.journal.models import JournalEntry
 from dlcdb.tenants.shortcuts import tenant_scoped_queryset
 from dlcdb.theme.filterbar import bind_filterset, build_filterbar
 from dlcdb.theme.navigation import get_redirect_url
@@ -36,9 +37,10 @@ from .csv_template import build_import_template_csv
 from .filters import ImporterListFilter
 from .forms import DeviceImportForm, HrSyncConfigurationForm
 from .importer import IMPORT_ERRORS, import_error_message, run_device_import
-from .models import ImporterList, UdbSyncConfiguration, UdbSyncRun
+from .models import ImporterList, UdbSyncConfiguration
 from .reporting import Outcome
 from .tasks import task_import_udb_persons
+from .udb_sync import JOURNAL_SOURCE
 
 OUTCOME_BADGES = {
     Outcome.CREATED: "text-bg-success",
@@ -233,7 +235,7 @@ def importer_detail(request, pk):
     return TemplateResponse(request, "dataexchange/importer_detail.html", context)
 
 
-# How many HR sync runs the settings page lists; the sync stores 50 (udb_sync.MAX_STORED_SYNC_RUNS).
+# How many of the HR sync's journal entries the settings page lists.
 LATEST_SYNC_RUNS = 5
 
 
@@ -245,12 +247,13 @@ def hr_sync(request):
     Settings › HR API sync configuration: where the HR sync fetches from, the room
     number rule, a button to sync now and the latest runs with their notes.
     """
+    entries = JournalEntry.objects.visible_to(request.tenants).filter(source=JOURNAL_SOURCE)
     return settings_page(
         request,
         HrSyncConfigurationForm,
         icon="bi-arrow-clockwise",
         template="dataexchange/hr_sync.html",
-        context={"runs": UdbSyncRun.objects.all()[:LATEST_SYNC_RUNS]},
+        context={"entries": entries[:LATEST_SYNC_RUNS]},
     )
 
 

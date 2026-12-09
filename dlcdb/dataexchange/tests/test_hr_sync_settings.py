@@ -17,7 +17,7 @@ from django.test import RequestFactory
 from django.urls import reverse
 
 from dlcdb.dataexchange.forms import HrSyncConfigurationForm
-from dlcdb.dataexchange.models import UdbSyncConfiguration, UdbSyncRun
+from dlcdb.dataexchange.models import UdbSyncConfiguration
 from dlcdb.journal.models import JournalEntry
 
 pytestmark = pytest.mark.django_db
@@ -156,15 +156,19 @@ def test_sync_now_queues_nothing_while_the_sync_is_off(login, task):
     task.assert_not_called()
 
 
-@pytest.mark.parametrize(("perms", "listed"), [((VIEW,), False), ((VIEW, "dataexchange.view_udbsyncrun"), True)])
-def test_the_latest_runs_show_their_notes_with_the_run_view_permission(login, perms, listed):
-    UdbSyncRun.objects.create(
-        status="success", summary="1 unchanged", messages="HR room Gü-999-01 → G999: no such room"
+def test_the_latest_runs_are_the_hr_sync_journal_entries(login):
+    JournalEntry.objects.log(
+        source="dataexchange.hr_sync",
+        event="synced",
+        summary="1 unchanged",
+        body="HR room Gü-999-01 → G999: no such room",
     )
+    JournalEntry.objects.log(source="dataexchange.import", event="imported", summary="An import")
 
-    content = login(*perms).get(URL).content.decode()
+    content = login(VIEW).get(URL).content.decode()
 
-    assert ("no such room" in content) == listed
+    assert "no such room" in content
+    assert "An import" not in content
 
 
 def test_the_admin_action_needs_the_change_permission(make_user):
