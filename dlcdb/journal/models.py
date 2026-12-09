@@ -191,6 +191,9 @@ class JournalEntry(models.Model):
 
     class Meta:
         ordering = ["-timestamp", "-pk"]
+        # A generic relation gets no index of its own; pages list the entries of
+        # one subject (an import's attempts).
+        indexes = [models.Index(fields=["content_type", "object_id"])]
         verbose_name = _("Journal entry")
         verbose_name_plural = _("Journal entries")
 

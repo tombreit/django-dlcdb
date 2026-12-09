@@ -12,6 +12,7 @@ from django.utils import translation
 from dlcdb.accounts.models import CustomUser
 from dlcdb.core.models import Device
 from dlcdb.dataexchange.models import ImporterList
+from dlcdb.journal.models import JournalEntry
 from dlcdb.tenants.models import Tenant
 
 from .test_frontend_import import _upload_file
@@ -134,6 +135,20 @@ def test_detail_shows_log_and_is_read_only(superuser_client, confirmed_import):
     assert f'action="{url}' not in content
     assert f"?imported_by={confirmed_import.pk}" in content
     assert superuser_client.post(url).status_code == 405
+
+
+def test_detail_lists_every_attempt_of_its_import_only(superuser_client, confirmed_import):
+    other = ImporterList.objects.create(file="imported_csv/other.csv", tenant=confirmed_import.tenant)
+    for importer_list, summary in ((confirmed_import, "An earlier attempt"), (other, "Another import")):
+        JournalEntry.objects.log(
+            source="dataexchange.import", event="dry_run_failed", summary=summary, subject=importer_list
+        )
+
+    content = superuser_client.get(reverse(DETAIL_URL, args=[confirmed_import.pk])).content.decode()
+
+    assert "NTB1282" in content  # the written attempt
+    assert "An earlier attempt" in content
+    assert "Another import" not in content
 
 
 def test_device_list_filters_by_import(superuser_client, confirmed_import):

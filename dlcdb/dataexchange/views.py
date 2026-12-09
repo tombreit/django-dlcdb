@@ -14,6 +14,7 @@ list and detail pages offer no edit, delete or re-run.
 import datetime
 
 from django.contrib import messages
+from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db.models import Count
 from django.http import HttpResponse
@@ -223,11 +224,17 @@ def importer_index(request):
 @require_GET
 @htmx_permission_required("dataexchange.view_importerlist")
 def importer_detail(request, pk):
-    """One import with its stored log. Read-only: there is nothing to change after the fact."""
+    """
+    One import with its log: the journal entries of its attempts. Read-only:
+    there is nothing to change after the fact.
+    """
     importer_list = get_object_or_404(_importer_list_queryset(request), pk=pk)
 
     context = {
         "importer_list": importer_list,
+        "journal_entries": JournalEntry.objects.visible_to(request.tenants).filter(
+            content_type=ContentType.objects.get_for_model(ImporterList), object_id=importer_list.pk
+        ),
         # The page that opened this one (the filtered list, say) comes as ?next=.
         "next_url": get_redirect_url(request) or reverse("dataexchange:importer_index"),
         "devices_url": f"{reverse('assets:device_index')}?imported_by={importer_list.pk}",

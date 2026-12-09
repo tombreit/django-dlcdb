@@ -53,11 +53,8 @@
           <h2 class="h6 mb-0">{% translate "Import log" %}</h2>
         </div>
         <div class="card-body">
-          {% if importer_list.messages %}
-            <pre class="small mb-0">{{ importer_list.messages }}</pre>
-          {% else %}
-            <span class="text-muted">{% translate "No log recorded." %}</span>
-          {% endif %}
+          {% translate "No log recorded." as no_log %}
+          {% include "journal/includes/_entries.html" with entries=journal_entries empty_text=no_log open_latest=True %}
         </div>
       </section>
     </div>

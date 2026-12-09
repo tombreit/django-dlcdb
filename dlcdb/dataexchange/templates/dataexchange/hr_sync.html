@@ -37,18 +37,8 @@ DLCDB lacks.
       <h2 class="h6 mb-0">{% translate "Latest runs" %}</h2>
     </div>
     <div class="card-body">
-      {% for entry in entries %}
-        <details class="mb-2">
-          <summary>
-            {% include "journal/includes/_level_badge.html" %}
-            <span class="small text-muted">{{ entry.timestamp|date:"Y-m-d H:i" }}</span>
-            <div class="small">{{ entry.summary|default:"—" }}</div>
-          </summary>
-          <div class="small font-monospace mt-1 text-break" style="white-space: pre-line;">{{ entry.body|default:"—" }}</div>
-        </details>
-      {% empty %}
-        <p class="text-muted mb-2">{% translate "No runs yet." %}</p>
-      {% endfor %}
+      {% translate "No runs yet." as no_runs %}
+      {% include "journal/includes/_entries.html" with empty_text=no_runs %}
       <p class="small text-muted mb-1">{% translate "Identical runs in a row show as their first and their latest." %}</p>
       {% if perms.journal.view_journalentry %}
         <a class="small" href="{% url 'journal:index' %}?source=dataexchange.hr_sync">{% translate "HR sync entries in the journal" %}</a>
