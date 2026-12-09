@@ -110,6 +110,7 @@ def test_while_ldap_is_off_the_fields_may_stay_empty(superuser_client):
     [
         ("server_uri", "https://dc.example.org"),
         ("server_uri", "ldaps://dc1.example.org ldapi://%2Frun%2Fslapd"),
+        ("server_uri", "ldap://dc.example.org:63x"),
         ("users_dn", "users"),
         ("staff_group_dn", "cn=a,,dc=b"),
         ("group_filter", "objectClass=group"),

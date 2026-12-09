@@ -114,10 +114,7 @@ class LdapConfiguration(SingletonBaseModel):
     def clean(self):
         super().clean()
         errors = {}
-        # No StartTLS: ldap:// is unencrypted.
-        if self.server_uri and not all(
-            uri.lower().startswith(("ldap://", "ldaps://")) for uri in self.server_uri.split()
-        ):
+        if self.server_uri and not all(map(_is_server_uri, self.server_uri.split())):
             errors["server_uri"] = _("Enter ldaps://… or ldap://….")
         for name in self.DN_FIELDS:
             if getattr(self, name) and not ldap.dn.is_dn(getattr(self, name)):
@@ -131,6 +128,20 @@ class LdapConfiguration(SingletonBaseModel):
                     errors.setdefault(name, _("Required while LDAP is on."))
         if errors:
             raise ValidationError(errors)
+
+
+def _is_server_uri(uri):
+    """
+    ldaps:// or ldap:// (no StartTLS: ldap:// is unencrypted), and a URI python-ldap
+    can parse (it doesn't connect for that): the Test and the LDAP groups list can't catch it.
+    """
+    if not uri.lower().startswith(("ldap://", "ldaps://")):
+        return False
+    try:
+        ldap.initialize(uri)
+    except ldap.LDAPError:
+        return False
+    return True
 
 
 def is_enabled():
