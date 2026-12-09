@@ -30,14 +30,15 @@ from .forms import disable_fields
 from .navigation import get_redirect_url, with_next
 
 
-def settings_page(request, form_class, *, icon, template="theme/_settings_base.html", context=None):
+def settings_page(request, form_class, *, icon, template="theme/_settings_base.html", context=None, form_kwargs=None):
     """
     Show and save the one row of ``form_class``'s model. The page's title is
     the model's verbose name; ``icon`` is the bi icon class of its card.
 
     A save returns to this page, or to ``?next=``, and journals which fields
     changed. Pages with more than the form pass their own ``template`` (extending
-    ``theme/_settings_base.html``) and its extra ``context``.
+    ``theme/_settings_base.html``) and its extra ``context``, a form that needs
+    more than the row its ``form_kwargs``.
     """
     opts = form_class._meta.model._meta
     config = form_class._meta.model.load()
@@ -49,7 +50,7 @@ def settings_page(request, form_class, *, icon, template="theme/_settings_base.h
     if request.method == "POST":
         if not can_change:
             raise PermissionDenied(missing_permission_message(change_permission))
-        form = form_class(request.POST, request.FILES, instance=config)
+        form = form_class(request.POST, request.FILES, instance=config, **(form_kwargs or {}))
         if form.is_valid():
             form.save()
             if form.has_changed():
@@ -57,7 +58,7 @@ def settings_page(request, form_class, *, icon, template="theme/_settings_base.h
             messages.success(request, _("%(settings)s saved.") % {"settings": title})
             return redirect(redirect_to or request.path)
     else:
-        form = form_class(instance=config)
+        form = form_class(instance=config, **(form_kwargs or {}))
         if not can_change:
             disable_fields(form)
 

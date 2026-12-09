@@ -52,7 +52,8 @@ def _derived_by_shared_pages():
     names = set()
     for model in apps.get_models():
         opts = model._meta
-        if issubclass(model, SingletonBaseModel):
+        # LDAP's has none: superusers only.
+        if issubclass(model, SingletonBaseModel) and "change" in opts.default_permissions:
             names.add(f"{opts.app_label}.change_{opts.model_name}")
         if pages := get_related_pages(model):
             names |= {pages.permission(action) for action in ("view", "add", "change")}

@@ -123,9 +123,13 @@ def _nav_items(request, *, all_settings=False):
         # The admin opens only with the Staff flag: without it, an admin
         # entry would lead to the admin's login page.
         is_admin = url.startswith("admin:")
-        has_access = _has_permission(request.user, nav_entry.get("required_permission")) and (
-            request.user.is_staff or not is_admin
-        )
+        if nav_entry.get("superuser_only"):
+            # Not a permission: the group pages would offer it.
+            has_access = request.user.is_superuser
+        else:
+            has_access = _has_permission(request.user, nav_entry.get("required_permission")) and (
+                request.user.is_staff or not is_admin
+            )
         if not has_access and not (all_settings and slot == "nav_settings"):
             continue
 

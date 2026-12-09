@@ -43,7 +43,6 @@ Path(STATICFILES_DIR).mkdir(parents=True, exist_ok=True)
 # Take environment variables from .env file
 env = environ.Env(
     DJANGO_DEBUG=(bool, False),
-    AUTH_LDAP=(bool, False),
     SECRET_KEY=(str, "!set-your-secretkey-via-dot-env-file!"),
 )
 environ.Env.read_env(INSTANCE_DIR / ".env")
@@ -81,6 +80,7 @@ THIRD_PARTY_APPS = [
 ]
 LOCAL_APPS = [
     "dlcdb.accounts",
+    "dlcdb.ldapadapter",
     "dlcdb.tenants",
     "dlcdb.core",
     "dlcdb.dataexchange",
@@ -124,9 +124,11 @@ X_FRAME_OPTIONS = "SAMEORIGIN"
 INTERNAL_IPS = ["127.0.0.1"] if DEBUG else []
 
 AUTH_USER_MODEL = "accounts.CustomUser"
+# Local accounts first, then LDAP, which does nothing while it is off (Settings › LDAP).
+# Sessions store the backend's path: renaming one logs its users out.
 AUTHENTICATION_BACKENDS = [
-    # "django.contrib.auth.backends.ModelBackend",
     "dlcdb.accounts.auth_backends.EmailModelBackend",
+    "dlcdb.ldapadapter.backends.EmailLDAPBackend",
 ]
 
 # https://docs.djangoproject.com/en/4.1/ref/contrib/sites/#enabling-the-sites-framework
@@ -426,6 +428,12 @@ LOGGING = {
             "level": "DEBUG" if DEBUG else "WARNING",
             "propagate": False,
         },
+        # An unreachable server, a rejected bind account; a wrong user password logs at DEBUG.
+        "django_auth_ldap": {
+            "handlers": ["console", "journal"],
+            "level": "WARNING",
+            "propagate": False,
+        },
         # Suppress noisy Huey INFO messages (only WARNING+ will be emitted)
         "huey": {
             "handlers": ["console"],
@@ -548,6 +556,7 @@ SAP_LIST_COMPARISON_RESULT_FOLDER = "sap_list_comparison_results"
 
 # UDB integration is configured at runtime via the admin-managed
 # `dlcdb.dataexchange.models.UdbSyncConfiguration` singleton, not via env/settings.
+# So is LDAP, on Settings › LDAP (`dlcdb.ldapadapter.models.LdapConfiguration`).
 
 PERSON_IMAGE_UPLOAD_DIR = "person_images"
 
@@ -556,65 +565,3 @@ PERSON_IMAGE_UPLOAD_DIR = "person_images"
 #     '--debug',
 #     '--NotebookApp.iopub_data_rate_limit=10000000000.0',
 # ]
-
-# LDAP / Active Directory login (https://django-auth-ldap.readthedocs.io/), switched on by
-# AUTH_LDAP in .env.
-if env("AUTH_LDAP"):
-    import ldap
-    from django_auth_ldap.config import ActiveDirectoryGroupType, LDAPGroupQuery, LDAPSearch, PosixGroupType
-
-    AUTH_LDAP_SERVER_URI = env.str("AUTH_LDAP_SERVER_URI")
-    AUTH_LDAP_BIND_DN = env.str("AUTH_LDAP_BIND_DN")
-    AUTH_LDAP_BIND_PASSWORD = env.str("AUTH_LDAP_BIND_PASSWORD")
-
-    # LDAP groups count only as these groups, whose members LDAP sets at each login:
-    # permissions and tenants come with the membership (no AUTH_LDAP_FIND_GROUP_PERMS).
-    AUTH_LDAP_MIRROR_GROUPS = env.list("AUTH_LDAP_MIRROR_GROUPS")
-
-    # Local accounts first, then LDAP.
-    AUTHENTICATION_BACKENDS += ["dlcdb.accounts.ldap_backends.EmailLDAPBackend"]
-
-    # The variant also names the attribute that holds the account name.
-    LDAP_VARIANT = env.str("LDAP_VARIANT", default="msad").lower()
-    if LDAP_VARIANT == "msad":
-        AUTH_LDAP_GROUP_TYPE = ActiveDirectoryGroupType()
-        account_name = "sAMAccountName"
-    elif LDAP_VARIANT == "openldap":
-        AUTH_LDAP_GROUP_TYPE = PosixGroupType()
-        account_name = "uid"
-    else:
-        raise ImproperlyConfigured(f"Unsupported LDAP_VARIANT={LDAP_VARIANT!r}. Expected one of: ['msad', 'openldap']")
-
-    # The default, stated: each login takes the names, the email and the flags from LDAP.
-    AUTH_LDAP_ALWAYS_UPDATE_USER = True
-
-    # Users log in with their email address or their account name.
-    AUTH_LDAP_USER_SEARCH = LDAPSearch(
-        env.str("AUTH_LDAP_USERS_DN"), ldap.SCOPE_SUBTREE, f"(|(mail=%(user)s)({account_name}=%(user)s))"
-    )
-    # Mirroring searches the groups here, as the directory keeps them (examples in the env template).
-    AUTH_LDAP_GROUP_SEARCH = LDAPSearch(
-        env.str("AUTH_LDAP_GROUPS_DN"), ldap.SCOPE_SUBTREE, env.str("AUTH_LDAP_GROUP_FILTER")
-    )
-
-    AUTH_LDAP_USER_ATTR_MAP = {
-        "first_name": "givenName",
-        "last_name": "sn",
-        "email": "mail",
-        "username": account_name,
-    }
-
-    # https://django-auth-ldap.readthedocs.io/en/latest/groups.html#limiting-access
-    AUTH_LDAP_REQUIRE_GROUP = (
-        LDAPGroupQuery(env.str("AUTH_LDAP_GROUP_SUPERUSERS"))
-        | LDAPGroupQuery(env.str("AUTH_LDAP_GROUP_STAFF"))
-        | LDAPGroupQuery(env.str("AUTH_LDAP_REQUIRE_GROUP"))
-    )
-
-    AUTH_LDAP_USER_FLAGS_BY_GROUP = {
-        # LDAP owns Active: a login activates an account that was deactivated in DLCDB.
-        "is_active": AUTH_LDAP_REQUIRE_GROUP,
-        "is_staff": LDAPGroupQuery(env.str("AUTH_LDAP_GROUP_SUPERUSERS"))
-        | LDAPGroupQuery(env.str("AUTH_LDAP_GROUP_STAFF")),
-        "is_superuser": LDAPGroupQuery(env.str("AUTH_LDAP_GROUP_SUPERUSERS")),
-    }

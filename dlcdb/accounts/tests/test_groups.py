@@ -10,6 +10,7 @@ from django.contrib.auth.models import Group, Permission
 from django.urls import reverse
 
 from dlcdb.journal.models import JournalEntry
+from dlcdb.ldapadapter.models import LdapConfiguration
 from dlcdb.tenants.models import Tenant
 
 pytestmark = pytest.mark.django_db
@@ -45,6 +46,19 @@ def helpdesk():
     return group
 
 
+@pytest.fixture
+def mirror():
+    """Switch LDAP on and tick ``group`` on the LDAP groups list: LDAP sets its members."""
+
+    def _mirror(group):
+        config = LdapConfiguration.load()
+        config.enabled = True
+        config.save()
+        config.mirrored_groups.add(group)
+
+    return _mirror
+
+
 def _post(client, group, *, permissions=(), members=None, name=None):
     data = {"name": name or group.name, "permissions": [_permission(perm).pk for perm in permissions]}
     if members is not None:
@@ -59,8 +73,8 @@ def test_the_groups_need_the_view_permission(client, login, helpdesk, perms, sta
     assert client.get(reverse("accounts:group_detail", args=[helpdesk.pk])).status_code == status
 
 
-def test_the_list_counts_dlcdbs_own_permissions_and_active_members(client, login, helpdesk, settings):
-    settings.AUTH_LDAP_MIRROR_GROUPS = ["helpdesk"]
+def test_the_list_counts_dlcdbs_own_permissions_and_active_members(client, login, helpdesk, mirror):
+    mirror(helpdesk)
     login("accounts.view_group")
 
     response = client.get(reverse("accounts:groups"))
@@ -116,9 +130,10 @@ def test_saving_grants_view_with_change_and_keeps_the_other_permissions(client, 
     assert "Members removed: active@example.com" in entry.body
 
 
-@pytest.mark.parametrize(("mirrored", "shown"), [([], True), (["helpdesk"], False)])
-def test_the_members_card_links_a_new_user_unless_ldap_sets_them(client, login, helpdesk, settings, mirrored, shown):
-    settings.AUTH_LDAP_MIRROR_GROUPS = mirrored
+@pytest.mark.parametrize(("mirrored", "shown"), [(False, True), (True, False)])
+def test_the_members_card_links_a_new_user_unless_ldap_sets_them(client, login, helpdesk, mirror, mirrored, shown):
+    if mirrored:
+        mirror(helpdesk)
     login(*GROUP_ADMIN, "accounts.add_customuser")
     url = reverse("accounts:group_detail", args=[helpdesk.pk])
 
@@ -140,8 +155,8 @@ def test_members_stay_without_the_change_permission_for_users(client, login, hel
     assert {user.email for user in helpdesk.user_set.all()} == {"active@example.com", "gone@example.com"}
 
 
-def test_ldap_keeps_the_name_and_members_of_a_mirrored_group(client, login, helpdesk, settings):
-    settings.AUTH_LDAP_MIRROR_GROUPS = ["helpdesk"]
+def test_ldap_keeps_the_name_and_members_of_a_mirrored_group(client, login, helpdesk, mirror):
+    mirror(helpdesk)
     editor = login(*GROUP_ADMIN)
 
     _post(client, helpdesk, name="renamed", members=[editor], permissions=["core.view_room"])
@@ -233,14 +248,6 @@ def test_a_new_group_offers_members_only_to_who_may_set_them(client, login):
     login("accounts.add_group", "accounts.view_customuser")
     form = client.get(reverse("accounts:group_add")).context["form"]
     assert set(form.fields) == {"name", "permissions"}
-
-
-def test_a_new_group_takes_any_name_with_ldap(client, login, settings):
-    settings.AUTH_LDAP_MIRROR_GROUPS = True
-    login("accounts.add_group")
-    form = client.get(reverse("accounts:group_add")).context["form"]
-    assert not form.fields["name"].disabled
-    assert "exact name" in form.fields["name"].help_text
 
 
 def test_deleting_a_group_unticks_its_tenants(client, login, helpdesk):

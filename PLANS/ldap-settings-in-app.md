@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # LDAP settings in the app: from `.env` into DLCDB
 
-**Status:** batches 1 and 2 done; next: batch 3, the LDAP settings page. Started 2026-12-09, a second review merged the same day. This is a living document.
+**Status:** batches 1 to 3 done; next: batch 4, the LDAP groups list. Started 2026-12-09, a second review merged the same day. This is a living document.
 
 ## The goal
 
@@ -141,7 +141,7 @@ Other projects: NetBox, Nautobot and GitLab keep auth in config files. AWX (Djan
   - its member count;
   - whether it has tenants.
 - The search asks only for the group type's name attribute (`attrlist`); otherwise every group's member list comes along.
-- The ticked groups: an M2M from `LdapConfiguration` to `Group`, since `auth.Group` takes no field.
+- The ticked groups: an M2M from `LdapConfiguration` to `Group`, since `auth.Group` takes no field (`mirrored_groups`, already in batch 3's migration).
 - A tick creates the group or takes over one of the same name. Its question names the members the group already has: local accounts stay, and can leave only after an untick, since a mirrored group's members are read-only.
 - An untick removes the group from the M2M and its LDAP accounts from the group, unless it would take away the editor's own `change_group`.
 - Both ask first, are journaled, and are instant toggles like the tenant matrix.
@@ -151,8 +151,7 @@ Other projects: NetBox, Nautobot and GitLab keep auth in config files. AWX (Djan
 - LDAP unreachable: the page lists the mirrored groups from the DB with a notice.
 - `SIZELIMIT_EXCEEDED` (Active Directory returns at most 1000 entries without paging): a notice to narrow the group filter.
 - The connection is unbound in `finally`: warnings fail the tests.
-- The group page gets the badge and a link to the list. The hint for a new group under LDAP (`GroupForm`) points to the list.
-- The delete page (`accounts/groups/delete.html`) drops "LDAP creates the group again at the next login": the tick goes with the group.
+- The group page gets the badge and a link to the list. A new group under LDAP (`GroupForm`) gets a hint that points to the list (batch 3 dropped the old one, which asked for the exact name).
 
 ### Batch 5: the Test button
 
@@ -179,7 +178,7 @@ Other projects: NetBox, Nautobot and GitLab keep auth in config files. AWX (Djan
   - Before the update, make sure a superuser can log in without LDAP (`createsuperuser`, `changepassword`): the update logs every LDAP user out, and LDAP superusers have no local password.
   - After the update, enter the `.env` values there and tick the groups `AUTH_LDAP_MIRROR_GROUPS` named; local accounts work meanwhile.
   - Delete the LDAP lines from `.env`: the bind password is still there in plain text.
-  - The `SECRET_KEY_FALLBACKS` line (batch 2) names the LDAP settings too.
+  - Check the lines batches 2 to 4 added; the `SECRET_KEY_FALLBACKS` line names the LDAP settings too.
 - **AGENTS.md:** propose to the user one line in › Architecture on `ldapadapter`'s contract, like `core`'s.
 - **DECISIONS.md:** retire this plan. Add the app decision; its contract stays in the app's docstring.
   - Replace the bullets on the group search in `.env`, on mirrored names, on `AUTH_LDAP_MIRROR_GROUPS` as `True`, and on the tests reading the `.env`.
@@ -207,7 +206,7 @@ Decide in the batch, ask when it is the user's call.
 - [x] **0.** This plan.
 - [x] **1.** LDAP support always installed.
 - [x] **2.** Encrypted secrets.
-- [ ] **3.** The LDAP settings page.
+- [x] **3.** The LDAP settings page.
 - [ ] **4.** The LDAP groups list.
 - [ ] **5.** The Test button.
 - [ ] **6.** Wrap-up.
@@ -215,5 +214,15 @@ Decide in the batch, ask when it is the user's call.
 ## Decided during implementation
 
 - **Batch 2:** the NEWS line on the encrypted HR token and `SECRET_KEY_FALLBACKS` came with the batch, not with batch 6; the field lives in `dlcdb/core/models/fields.py` (`EncryptedTextField`, with `encrypt`/`decrypt` for the migration). Its warning goes through the module's logger, a child of `dlcdb`. The admin excludes the token (`exclude`) instead of keeping a form for it. `.env`'s template names `SECRET_KEY_FALLBACKS`.
+
+- **Batch 3:**
+  - The M2M `mirrored_groups` is in the app's first migration, and `mirrored_group_ids` and the backend's `MIRROR_GROUPS` read it already: one migration for the new app, and the group tests tick a group instead of setting `AUTH_LDAP_MIRROR_GROUPS`. Nothing can be ticked in the UI until batch 4.
+  - What no longer holds once mirroring goes by ticks went in batch 3: the hint asking a new group for the LDAP group's exact name, and the delete page's "LDAP creates the group again".
+  - `theme.settings_page` takes `form_kwargs`: the LDAP form needs to know whether the editor logged in through LDAP (the session's backend path, `views.BACKEND`).
+  - The page is `ldapadapter:configuration` at `/ldapadapter/`, titled "LDAP configuration" (the model's `verbose_name`), listed as "LDAP".
+  - `authenticate` reads `filter(enabled=True).first()`, not `load()`: a failed local login doesn't create the row.
+  - The server URI may list several servers separated by spaces, as libldap and the old `.env` allowed; each must be `ldap://` or `ldaps://`.
+  - The connection timeouts are 5 s (connect) and 10 s (each operation); checked against a server that accepts and never answers: per-connection `OPT_TIMEOUT` ends the bind with `TIMEOUT`.
+  - NEWS got its line with the batch, as in batch 2.
 
 ## Findings on the way

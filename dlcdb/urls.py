@@ -39,6 +39,7 @@ urlpatterns = [
     path("persons/", include("dlcdb.persons.urls")),
     path("dataexchange/", include("dlcdb.dataexchange.urls")),
     path("journal/", include("dlcdb.journal.urls")),
+    path("ldapadapter/", include("dlcdb.ldapadapter.urls")),
     path("organization/", include("dlcdb.organization.urls")),
     path("theme/", include("dlcdb.theme.urls")),
     path("settings/", theme_views.settings_index, name="settings"),

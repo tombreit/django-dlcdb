@@ -21,12 +21,12 @@ from django.utils.translation import gettext as _
 from dlcdb.core.utils.htmx import htmx_permission_required, missing_permission_message
 from dlcdb.core.utils.links import linked_message
 from dlcdb.journal.models import JournalEntry
+from dlcdb.ldapadapter.models import mirrored_group_ids
 from dlcdb.theme.forms import disable_fields
 from dlcdb.theme.navigation import get_redirect_url
 
 from .forms import GroupForm, may_still_change_groups
 from .group_profiles import GROUP_PROFILES
-from .models import is_ldap_mirrored
 from .permissions import own_permission_names, own_permissions, permission_name
 
 
@@ -39,10 +39,11 @@ def index(request):
         .prefetch_related("tenant_set", "permissions__content_type")
         .order_by("name")
     )
+    mirrored = mirrored_group_ids()
     rows = [
         {
             "group": group,
-            "ldap": is_ldap_mirrored(group),
+            "ldap": group.pk in mirrored,
             "permission_count": sum(permission_name(p) in own for p in group.permissions.all()),
         }
         for group in groups
@@ -89,7 +90,7 @@ def _group_page(request, group, *, can_change):
             "form": form,
             "can_change": can_change,
             "submit_label": _("Create group") if new else None,
-            "ldap": not new and is_ldap_mirrored(group),
+            "ldap": form.mirrored,
             "permissions": own,
             "checked": {p.pk for p in form.checked("permissions")},
             "other_permissions": [] if new else _other_permissions(group, own),
@@ -130,9 +131,7 @@ def delete(request, pk):
         messages.success(request, _("Group “%(group)s” was deleted.") % {"group": group.name})
         return redirect("accounts:groups")
 
-    return TemplateResponse(
-        request, "accounts/groups/delete.html", {"group": group, "members": members, "ldap": is_ldap_mirrored(group)}
-    )
+    return TemplateResponse(request, "accounts/groups/delete.html", {"group": group, "members": members})
 
 
 def _other_permissions(group, own):

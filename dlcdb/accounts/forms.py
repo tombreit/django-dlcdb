@@ -3,16 +3,17 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 from django import forms
-from django.conf import settings
 from django.contrib.auth.forms import AdminUserCreationForm, AuthenticationForm, UsernameField
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from dlcdb.ldapadapter.models import is_enabled as ldap_is_enabled
+from dlcdb.ldapadapter.models import mirrored_group_ids
 from dlcdb.theme.forms import add_bootstrap_classes
 from dlcdb.theme.widgets import FilteredSelectMultipleWidget
 
-from .models import CustomUser, is_ldap_mirrored
+from .models import CustomUser
 
 
 def _change_group():
@@ -52,7 +53,7 @@ class GroupForm(forms.ModelForm):
     ``own`` is ``permissions.own_permissions()``, ``editor`` the user saving.
     Members need ``accounts.view_customuser`` to be shown and
     ``accounts.change_customuser`` to be changed. LDAP sets a mirrored group's
-    members and matches it by name: both are read-only.
+    members and matches it by name: both are read-only (``mirrored``).
     """
 
     permissions = forms.ModelMultipleChoiceField(queryset=Permission.objects.none(), required=False)
@@ -70,19 +71,15 @@ class GroupForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.own, self.editor = own, editor
         saved = self.instance.pk is not None
-        ldap = saved and is_ldap_mirrored(self.instance)
+        self.mirrored = saved and self.instance.pk in mirrored_group_ids()
 
         self.fields["permissions"].queryset = Permission.objects.filter(pk__in=[p.permission.pk for p in own])
         self.initial["permissions"] = (
             list(self.instance.permissions.filter(pk__in=self.fields["permissions"].queryset)) if saved else []
         )
-        if ldap:
+        if self.mirrored:
             self.fields["name"].disabled = True
             self.fields["name"].help_text = _("LDAP finds this group by its name, so it keeps it.")
-        elif not saved and getattr(settings, "AUTH_LDAP_MIRROR_GROUPS", None):
-            self.fields["name"].help_text = _(
-                "For an LDAP group, its exact name: LDAP then sets its members at their next login."
-            )
 
         may_change_members = editor.has_perm("accounts.change_customuser")
         # A new group's members are shown only to whoever may set them: there are none to see.
@@ -90,7 +87,7 @@ class GroupForm(forms.ModelForm):
             del self.fields["members"]
         else:
             self.initial["members"] = list(self.instance.user_set.filter(is_active=True)) if saved else []
-            self.fields["members"].disabled = ldap or not may_change_members
+            self.fields["members"].disabled = self.mirrored or not may_change_members
         add_bootstrap_classes(self)
 
     def clean(self):
@@ -178,7 +175,7 @@ class NewUserForm(CustomUserCreationForm):
         super().__init__(*args, **kwargs)
         self.fields["groups"].queryset = Group.objects.order_by("name")
         self.fields["groups"].help_text = ""
-        if getattr(settings, "AUTH_LDAP_SERVER_URI", None):
+        if ldap_is_enabled():
             # With LDAP, accounts usually log in with their LDAP password.
             self.fields["usable_password"].initial = "false"
         if not editor.has_perm("accounts.change_customuser"):

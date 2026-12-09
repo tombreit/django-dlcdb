@@ -6,11 +6,11 @@
 
 import pytest
 from django.contrib.auth.models import Group, Permission
-from django.test import override_settings
 from django.urls import reverse
 
 from dlcdb.accounts.models import CustomUser
 from dlcdb.journal.models import JournalEntry
+from dlcdb.ldapadapter.models import LdapConfiguration
 from dlcdb.tenants.models import Tenant
 
 pytestmark = pytest.mark.django_db
@@ -164,7 +164,6 @@ def test_a_new_user_needs_an_unused_email_and_the_change_permission_for_groups(c
     assert "groups" not in response.context["form"].fields
 
 
-@override_settings(AUTH_LDAP_SERVER_URI=None)
 def test_setting_a_password_is_journaled_without_it(client, login, ada):
     login("accounts.view_customuser", "accounts.change_customuser")
 
@@ -196,8 +195,8 @@ def test_setting_ones_own_password_keeps_the_session(client, login):
     assert client.get(reverse("accounts:users")).status_code == 200
 
 
-@override_settings(AUTH_LDAP_SERVER_URI="ldaps://dc.example.org")
 def test_with_ldap_only_an_account_with_a_password_gets_a_new_one(client, login, ada):
+    LdapConfiguration.objects.create(enabled=True)
     login("accounts.view_customuser", "accounts.change_customuser")
     user_page = reverse("accounts:user_detail", args=[ada.pk])
     url = reverse("accounts:user_set_password", args=[ada.pk])

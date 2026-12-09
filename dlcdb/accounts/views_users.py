@@ -8,7 +8,6 @@ which tenants' devices they see; new accounts, passwords and deactivating them.
 The Staff and Superuser flags stay with the Django admin, LDAP and createsuperuser.
 """
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import SetPasswordForm
@@ -22,6 +21,8 @@ from django.views.decorators.http import require_POST
 
 from dlcdb.core.utils.htmx import htmx_permission_required
 from dlcdb.journal.models import JournalEntry
+from dlcdb.ldapadapter.models import is_enabled as ldap_is_enabled
+from dlcdb.ldapadapter.models import is_ldap_account, mirrored_group_ids
 from dlcdb.tenants.shortcuts import get_user_tenants
 from dlcdb.theme.filterbar import bind_filterset, build_filterbar
 from dlcdb.theme.forms import add_bootstrap_classes
@@ -30,7 +31,7 @@ from dlcdb.theme.pagination import paginate
 
 from .filters import UserFilter
 from .forms import NewUserForm
-from .models import CustomUser, is_ldap_mirrored
+from .models import CustomUser
 from .permissions import own_permissions, permission_name
 
 USERS_PER_PAGE = 50
@@ -64,16 +65,17 @@ def detail(request, pk):
     # A superuser may do everything, a deactivated user nothing: the page says so instead.
     names = user.get_all_permissions() if user.is_active and not user.is_superuser else set()
     may_manage = _may_manage(request.user, user)
+    mirrored = mirrored_group_ids()
     return TemplateResponse(
         request,
         "accounts/users/detail.html",
         {
             "account": user,
-            "groups": [(group, is_ldap_mirrored(group)) for group in user.groups.order_by("name")],
+            "groups": [(group, group.pk in mirrored) for group in user.groups.order_by("name")],
             "permissions": [p for p in own_permissions() if permission_name(p.permission) in names],
             "tenants": get_user_tenants(user),
-            "ldap": bool(getattr(settings, "AUTH_LDAP_SERVER_URI", None)),
-            "may_set_password": may_manage and not _is_ldap_account(user),
+            "ldap": ldap_is_enabled(),
+            "may_set_password": may_manage and not is_ldap_account(user),
             "may_deactivate": may_manage and user != request.user,
             "next_url": get_redirect_url(request) or reverse("accounts:users"),
         },
@@ -146,7 +148,7 @@ def set_password(request, pk):
     user = get_object_or_404(CustomUser, pk=pk)
     if not _may_manage(request.user, user):
         raise PermissionDenied(_("Only a superuser can set a superuser's password."))
-    if _is_ldap_account(user):
+    if is_ldap_account(user):
         raise PermissionDenied(_("An LDAP account gets no password: it logs in through LDAP."))
     user_url = reverse("accounts:user_detail", args=[user.pk])
 
@@ -178,11 +180,3 @@ def _may_manage(editor, user):
     superuser, so no one locks out or takes over the operators.
     """
     return editor.has_perm("accounts.change_customuser") and (editor.is_superuser or not user.is_superuser)
-
-
-def _is_ldap_account(user):
-    """
-    With LDAP, an account without a password logs in through LDAP. It gets none:
-    a password would let it in past LDAP (EmailLDAPBackend removes one at an LDAP login).
-    """
-    return bool(getattr(settings, "AUTH_LDAP_SERVER_URI", None)) and not user.has_usable_password()

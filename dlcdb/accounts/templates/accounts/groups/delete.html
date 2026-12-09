@@ -17,9 +17,6 @@
         <li>
           {% blocktranslate count counter=members|length %}Its {{ counter }} active member loses the permissions and tenants the group gives.{% plural %}Its {{ counter }} active members lose the permissions and tenants the group gives.{% endblocktranslate %}
         </li>
-        {% if ldap %}
-          <li>{% translate "LDAP creates the group again at the next login of one of its members, without permissions or tenants." %}</li>
-        {% endif %}
       </ul>
       <form method="post" class="d-flex flex-wrap gap-2">
         {% csrf_token %}
