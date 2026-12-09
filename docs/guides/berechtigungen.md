@@ -72,7 +72,7 @@ Mandanten vergeben **keine** Berechtigungen: Was ein Benutzer tun darf, bestimme
 
 Ältere Geräte und Importe ohne Mandant erscheinen in keiner Liste, auch nicht für Superuser. Solange es sie gibt, zeigt die DLCDB allen, die sie zuordnen dürfen, auf jeder Seite den Hinweis *N Geräte ohne Mandant!* bzw. *N Importe ohne Mandant!*. Zum Zuordnen:
 
-1. Dem Link *Mandant zuordnen?* folgen (Django-Admin, *Start › Mandanten › Tenants*).
+1. Dem Link *Mandant zuordnen?* folgen (Django-Admin, *Home › Mandanten › Mandanten*).
 2. Den Ziel-Mandanten auswählen und die Aktion *Geräte und Importe ohne Mandant zuordnen* ausführen.
 3. Die folgende Seite listet alle Geräte und Importe ohne Mandant. Was zu einem anderen Mandanten gehört, abwählen und bestätigen; für das Übrige die Schritte mit dessen Mandant wiederholen.
 
