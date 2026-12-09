@@ -8,7 +8,7 @@ The cards after the name start closed; with a form error all of them open, so
 no error hides in a closed one.
 
 Params: form, permissions (permissions.own_permissions()), checked (pks of the
-ticked permissions), ldap, group, group_tenants.
+ticked permissions), ldap, ldap_groups_link, group, group_tenants.
 {% endcomment %}
 {% include "theme/includes/_non_field_errors.html" with form=form %}
 
@@ -21,6 +21,13 @@ ticked permissions), ldap, group, group_tenants.
     <div class="row g-3">
       {% include "theme/includes/_field.html" with field=form.name %}
     </div>
+    {% if ldap_groups_link and not group.pk %}
+      <p class="form-text mb-0 mt-2">
+        {% translate "For an LDAP group, tick it on the LDAP groups list instead: that creates the group, and LDAP sets its members." %}
+        {# Leaves the form: theme/assets/js/related-links.js asks first if anything is unsaved. #}
+        <a href="{% url 'accounts:ldap_groups' %}" data-related-link data-confirm="{% translate "Discard your unsaved changes and leave this form?" %}"{% if form.is_bound %} data-unsaved{% endif %}>{% translate "LDAP groups" %}</a>
+      </p>
+    {% endif %}
   </div>
 </section>
 
@@ -84,7 +91,12 @@ ticked permissions), ldap, group, group_tenants.
     </summary>
     <div class="card-body">
       {% if ldap %}
-        <p class="form-text mt-0">{% translate "LDAP sets the members of this group at each login." %}</p>
+        <p class="form-text mt-0">
+          {% translate "LDAP sets the members of this group at each login." %}
+          {% if ldap_groups_link %}
+            <a href="{% url 'accounts:ldap_groups' %}" data-related-link data-confirm="{% translate "Discard your unsaved changes and leave this form?" %}"{% if form.is_bound %} data-unsaved{% endif %}>{% translate "LDAP groups" %}</a>
+          {% endif %}
+        </p>
       {% elif form.members.field.disabled and can_change %}
         <p class="form-text mt-0">{% translate "You may view the members but do not have permission to change them." %}</p>
       {% elif request.user.is_superuser %}

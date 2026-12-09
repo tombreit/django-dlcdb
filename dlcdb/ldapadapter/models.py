@@ -149,3 +149,12 @@ def mirrored_group_ids():
     """The groups whose members LDAP sets at each login: the ticked ones, while LDAP is on."""
     ticks = LdapConfiguration.mirrored_groups.through.objects.filter(ldapconfiguration__enabled=True)
     return set(ticks.values_list("group_id", flat=True))
+
+
+def set_mirrored(group, mirrored):
+    """Tick or untick ``group`` on the LDAP groups list: whether LDAP sets its members."""
+    ticks = LdapConfiguration.load().mirrored_groups
+    if mirrored:
+        ticks.add(group)
+    else:
+        ticks.remove(group)

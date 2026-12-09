@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # LDAP settings in the app: from `.env` into DLCDB
 
-**Status:** batches 1 to 3 done; next: batch 4, the LDAP groups list. Started 2026-12-09, a second review merged the same day. This is a living document.
+**Status:** batches 1 to 4 done; next: batch 5, the Test button. Started 2026-12-09, a second review merged the same day. This is a living document.
 
 ## The goal
 
@@ -188,9 +188,7 @@ Other projects: NetBox, Nautobot and GitLab keep auth in config files. AWX (Djan
 
 ## Open questions
 
-Decide in the batch, ask when it is the user's call.
-
-- **Batch 4:** a large Active Directory returns thousands of groups. Is a narrow group filter (`(&(objectClass=group)(cn=dlcdb-*))`) enough, or does the list need a filter field (client-side, like `theme/js/settings.js`)? Too many results get the `SIZELIMIT_EXCEEDED` notice either way.
+Decide in the batch, ask when it is the user's call. None open.
 
 ## Pitfalls
 
@@ -207,7 +205,7 @@ Decide in the batch, ask when it is the user's call.
 - [x] **1.** LDAP support always installed.
 - [x] **2.** Encrypted secrets.
 - [x] **3.** The LDAP settings page.
-- [ ] **4.** The LDAP groups list.
+- [x] **4.** The LDAP groups list.
 - [ ] **5.** The Test button.
 - [ ] **6.** Wrap-up.
 
@@ -224,5 +222,15 @@ Decide in the batch, ask when it is the user's call.
   - The server URI may list several servers separated by spaces, as libldap and the old `.env` allowed; each must be `ldap://` or `ldaps://`.
   - The connection timeouts are 5 s (connect) and 10 s (each operation); checked against a server that accepts and never answers: per-connection `OPT_TIMEOUT` ends the bind with `TIMEOUT`.
   - NEWS got its line with the batch, as in batch 2.
+- **Batch 4:**
+  - The list has no filter field: a narrow group filter (`(&(objectClass=group)(cn=dlcdb-*))`) keeps it short, and the `SIZELIMIT_EXCEEDED` notice asks for one. A field can follow if a directory needs it.
+  - After a tick or an untick the page reloads (`HX-Refresh`) instead of swapping the row: it shows what the directory and the DB say, and the message confirms the change. Ticking is rare and deliberate; the tenant matrix's quick clicking isn't needed.
+  - The list needs LDAP on. While it is off, the page says so and a tick is refused; the ticks are kept.
+  - A tick doesn't search again to check the name: the three rights already allow creating a group and setting its members, and a name the search doesn't find shows as "not found in LDAP".
+  - `directory.group_names` reads the names through django-auth-ldap's `LDAPSearch` and the group type's `group_name_from_info`, as mirroring does. Every failure (unreachable, bind rejected, unreadable bind password, size limit) is an `LdapSearchFailed` with the reason for the page, which then lists the mirrored groups.
+  - The untick's lockout check applies only when the editor is one of the LDAP accounts that leave.
+  - The tick question names the group's active accounts with a password; LDAP accounts already in it join or leave at their next login.
+  - The links (the groups list, a mirrored group's members card, New group) show when LDAP is on and the user has all three rights (`views_ldap_groups.show_link`).
+  - NEWS: the tick step joined batch 3's line, since both ship in one release.
 
 ## Findings on the way

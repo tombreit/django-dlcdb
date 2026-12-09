@@ -27,7 +27,7 @@ nav_entries = [
         "search_terms": _("roles, rights, LDAP groups"),
         "icon": "bi bi-shield-lock",
         "url": "accounts:groups",
-        "active_url_names": ["groups", "group_add", "group_detail", "group_delete"],
+        "active_url_names": ["groups", "group_add", "group_detail", "group_delete", "ldap_groups"],
         "required_permission": "accounts.view_group",
     },
 ]

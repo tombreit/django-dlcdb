@@ -1,0 +1,108 @@
+{% extends "theme/_base.html" %}
+{# SPDX-FileCopyrightText: Thomas Breitner #}
+{# SPDX-License-Identifier: EUPL-1.2 #}
+{% load i18n %}
+
+{% block title %}{% translate "LDAP groups" %}{% endblock title %}
+
+{% block body %}
+  <h1 class="mb-3">{% translate "LDAP groups" %}</h1>
+
+  <p class="text-secondary">
+    {% translate "Tick an LDAP group to mirror it: LDAP then sets the members of the DLCDB group of the same name at each login, and they get its permissions and tenants. A tick creates the group or takes over the one of that name; members join at their next login. An untick removes its LDAP accounts from the group at once; the group stays." %}
+  </p>
+
+  {% if not enabled %}
+    <p class="text-muted">{% translate "LDAP is off: it is switched on under Settings › LDAP." %}</p>
+  {% else %}
+    {% if failure %}
+      <div class="alert alert-warning" role="alert">
+        <i class="bi bi-exclamation-triangle"></i>
+        {{ failure }}
+        {% translate "Listed are the mirrored groups only." %}
+      </div>
+    {% endif %}
+
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle ldap-groups">
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Mirrored" %}</th>
+              <th scope="col">{% translate "Group" %}</th>
+              <th scope="col" class="text-end" title="{% translate "Active user accounts; with LDAP as of each user's last login" %}">{% translate "Members" %}</th>
+              <th scope="col">{% translate "Tenants" %}</th>
+            </tr>
+          </thead>
+          {% comment %}
+          A click posts the row's group name and, ticked, "mirrored" to views_ldap_groups.toggle,
+          after the question in data-confirm-*; the page then reloads.
+          {% endcomment %}
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>
+                  <input type="hidden" name="group" value="{{ row.name }}">
+                  <input class="form-check-input" type="checkbox" name="mirrored"
+                         aria-label="{% blocktranslate with group=row.name %}Mirror LDAP group {{ group }}{% endblocktranslate %}"
+                         {% if row.mirrored %}checked{% endif %}
+                         {% if row.tickable %}
+                           hx-post="{% url 'accounts:ldap_group_toggle' %}"
+                           hx-include="closest td"
+                           {% if row.group %}
+                             data-confirm-tick="{% blocktranslate with group=row.name %}Let LDAP set the members of group “{{ group }}”? They join or leave at their next login.{% endblocktranslate %}{% if row.local_members %} {% blocktranslate with accounts=row.local_members|join:", " %}These accounts log in with a password and stay members: {{ accounts }}.{% endblocktranslate %}{% endif %}"
+                           {% else %}
+                             data-confirm-tick="{% blocktranslate with group=row.name %}Create group “{{ group }}” and let LDAP set its members? They join at their next login.{% endblocktranslate %}"
+                           {% endif %}
+                           data-confirm-untick="{% blocktranslate with group=row.name %}Stop mirroring group “{{ group }}”? Its LDAP accounts leave it now; accounts with a password stay.{% endblocktranslate %}"
+                         {% else %}
+                           disabled title="{% translate "A group name has at most 150 characters." %}"
+                         {% endif %}>
+                </td>
+                <td>
+                  {% if row.group %}
+                    <a href="{% url 'accounts:group_detail' row.group.pk %}?next={{ request.get_full_path|urlencode }}">{{ row.name }}</a>
+                  {% else %}
+                    {{ row.name }}
+                  {% endif %}
+                  {% if row.not_found %}
+                    <span class="badge text-bg-warning" title="{% translate "The group search doesn't find it: its LDAP accounts leave the group at their next login." %}">{% translate "Not found in LDAP" %}</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if row.group %}<span class="badge text-bg-light border">{{ row.group.active_members|length }}</span>{% endif %}
+                </td>
+                <td>
+                  {% for tenant in row.group.tenant_set.all %}
+                    {{ tenant.name }}{% if not forloop.last %}, {% endif %}
+                  {% empty %}
+                    <span class="text-secondary">—</span>
+                  {% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif not failure %}
+      <p class="text-muted">{% translate "The group search finds no groups: check the groups DN and the group filter under Settings › LDAP." %}</p>
+    {% endif %}
+  {% endif %}
+{% endblock body %}
+
+{% block extra_js %}
+  <script>
+    // A click asks first: a tick or an untick question (data-confirm-*).
+    // A cancelled click is undone, since nothing was saved.
+    document.addEventListener('htmx:confirm', (event) => {
+      const box = event.detail.elt
+      if (!box.matches('.ldap-groups [name="mirrored"]')) return
+      event.preventDefault()
+      if (window.confirm(box.checked ? box.dataset.confirmTick : box.dataset.confirmUntick)) {
+        event.detail.issueRequest(true)
+      } else {
+        box.checked = !box.checked
+      }
+    })
+  </script>
+{% endblock extra_js %}

@@ -25,6 +25,7 @@ from dlcdb.ldapadapter.models import mirrored_group_ids
 from dlcdb.theme.forms import disable_fields
 from dlcdb.theme.navigation import get_redirect_url
 
+from . import views_ldap_groups
 from .forms import GroupForm, may_still_change_groups
 from .group_profiles import GROUP_PROFILES
 from .permissions import own_permission_names, own_permissions, permission_name
@@ -48,7 +49,11 @@ def index(request):
         }
         for group in groups
     ]
-    return TemplateResponse(request, "accounts/groups/index.html", {"rows": rows})
+    return TemplateResponse(
+        request,
+        "accounts/groups/index.html",
+        {"rows": rows, "ldap_groups_link": views_ldap_groups.show_link(request.user)},
+    )
 
 
 @htmx_permission_required("accounts.view_group")
@@ -91,6 +96,7 @@ def _group_page(request, group, *, can_change):
             "can_change": can_change,
             "submit_label": _("Create group") if new else None,
             "ldap": form.mirrored,
+            "ldap_groups_link": views_ldap_groups.show_link(request.user),
             "permissions": own,
             "checked": {p.pk for p in form.checked("permissions")},
             "other_permissions": [] if new else _other_permissions(group, own),

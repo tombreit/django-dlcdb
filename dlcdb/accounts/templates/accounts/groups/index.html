@@ -9,7 +9,12 @@
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <h1 class="mb-0">{% translate "Groups" %}</h1>
     {% if perms.accounts.add_group %}
-      <div class="ms-auto">
+      <div class="ms-auto d-flex flex-wrap gap-2">
+        {% if ldap_groups_link %}
+          <a href="{% url 'accounts:ldap_groups' %}" class="btn btn-outline-primary">
+            <i class="bi bi-diagram-3"></i> {% translate "LDAP groups" %}
+          </a>
+        {% endif %}
         <a href="{% url 'accounts:group_add' %}" class="btn btn-primary">
           <i class="bi bi-plus-lg"></i> {% translate "New group" %}
         </a>
