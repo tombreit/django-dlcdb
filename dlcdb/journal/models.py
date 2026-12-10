@@ -42,7 +42,9 @@ class JournalEntryManager(models.Manager):
 
         ``source`` names the emitter (``"<app_label>.<topic>"``), ``event`` the
         kind of entry within it; filters rely on both, never on the summary text.
-        ``level`` defaults to INFO. ``user`` is whoever caused the event.
+        ``level`` defaults to SUCCESS: something happened. INFO is for entries
+        in which nothing changed (an HR sync run), the only ones the cleanup
+        removes by age. ``user`` is whoever caused the event.
 
         ``username`` and ``object_repr`` are snapshots, so an entry still reads
         right after its user or subject is gone. The tenant defaults to the
@@ -52,7 +54,7 @@ class JournalEntryManager(models.Manager):
         change messages, so an entry does not depend on who was logged in.
         """
         if level is None:
-            level = self.model.Level.INFO
+            level = self.model.Level.SUCCESS
         if username is None:
             username = get_denormalized_user(user).username
         if tenant is None and subject is not None:
@@ -131,7 +133,7 @@ class JournalEntry(models.Model):
     )
     level = models.PositiveSmallIntegerField(
         choices=Level.choices,
-        default=Level.INFO,
+        default=Level.SUCCESS,
         verbose_name=_("Level"),
     )
     summary = models.CharField(

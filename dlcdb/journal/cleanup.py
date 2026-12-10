@@ -3,13 +3,17 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 """
-Journal cleanup: remove entries that only repeat others, and old entries.
+Journal cleanup: remove entries that only repeat others, and old INFO entries.
 
 Status-like entries repeat while a condition persists: an HR sync run that
 fails on the same contracts every 10 minutes, a logged error once per hour.
 Of each group of identical entries only the first and the most recent are
 kept: when the condition was first seen and that it was still going on.
 Events that each happened (imports, mails, admin actions) are never touched.
+
+By age, only INFO entries go: entries in which nothing changed. Events
+(SUCCESS) and problems (warnings and worse) stay for good, and nothing here
+runs on a schedule.
 
 Every cleanup leaves one journal entry about itself. Except ``collapse_repeat``,
 which the HR sync calls as it writes: the entry it removes is repeated by the
@@ -22,7 +26,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from django.db.models import Q
+from django.db.models import Count, Max, Min, Q
 from django.utils import timezone
 
 from .models import JournalEntry
@@ -138,12 +142,33 @@ def remove_repeats(*, user):
     )
 
 
-def remove_older_than(entries, cutoff, *, user):
-    """Delete those of ``entries`` (the caller's visible ones) from before ``cutoff``."""
-    pks = list(entries.filter(timestamp__lt=cutoff).values_list("pk", flat=True))
+def old_info_entries(entries, cutoff):
+    """Those of ``entries`` (the caller's visible ones) the age cleanup removes."""
+    return entries.filter(level=JournalEntry.Level.INFO, timestamp__lt=cutoff)
+
+
+def by_source_and_event(entries):
+    """``entries`` counted per source and event, with the first and the latest time."""
+    return (
+        entries.order_by("source", "event")
+        .values("source", "event")
+        .annotate(count=Count("pk"), first=Min("timestamp"), latest=Max("timestamp"))
+    )
+
+
+def remove_info_older_than(entries, cutoff, *, user):
+    """Delete those of ``entries`` that are INFO and from before ``cutoff``."""
+    old = old_info_entries(entries, cutoff)
+    lines = [
+        f"{group['source']} {group['event']}: {group['count']} removed, "
+        f"{timezone.localtime(group['first']):%Y-%m-%d} to {timezone.localtime(group['latest']):%Y-%m-%d}"
+        for group in by_source_and_event(old)
+    ]
+    pks = list(old.values_list("pk", flat=True))
     return remove(
         pks,
         user=user,
         event="old_entries_removed",
-        summary=f"Removed {_entries(len(pks))} older than {timezone.localtime(cutoff):%Y-%m-%d}",
+        summary=f"Removed {_entries(len(pks))} at Info older than {timezone.localtime(cutoff):%Y-%m-%d}",
+        body="\n".join(lines),
     )

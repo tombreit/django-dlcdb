@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: EUPL-1.2
 
-"""Journal cleanup: repeated status entries and old entries."""
+"""Journal cleanup: repeated status entries and old Info entries."""
 
 import datetime
 
@@ -18,6 +18,7 @@ pytestmark = pytest.mark.django_db
 
 Level = JournalEntry.Level
 CLEANUP_URL = reverse("journal:cleanup")
+CLEANUP_OLD_URL = reverse("journal:cleanup_old")
 START = timezone.make_aware(datetime.datetime(2026, 8, 18, 4, 40))
 
 
@@ -176,6 +177,8 @@ def test_cleanup_needs_the_delete_permission(client, make_user, tenant):
 
     assert client.get(CLEANUP_URL).status_code == 403
     assert client.post(CLEANUP_URL, {"action": "repeats"}).status_code == 403
+    assert client.get(CLEANUP_OLD_URL, {"months": "6"}).status_code == 403
+    assert client.post(CLEANUP_OLD_URL, {"months": "6"}).status_code == 403
     assert reverse("journal:cleanup") not in client.get(reverse("journal:index")).content.decode()
 
 
@@ -206,27 +209,47 @@ def test_posting_repeats_removes_them(cleaner_client):
     assert JournalEntry.objects.exclude(source="journal").count() == 2
 
 
-def test_posting_older_removes_only_visible_old_entries(cleaner_client, tenant):
-    a_year_ago = -365 * 24 * 60
-    old_own = _entry(a_year_ago, tenant=tenant)
-    old_system = _entry(a_year_ago)
-    old_foreign = _entry(a_year_ago, tenant=Tenant.objects.create(name="Foreign"))
-    recent = JournalEntry.objects.log(source="pytest.topic", event="happened", summary="Recent")
-
-    response = cleaner_client.post(CLEANUP_URL, {"action": "older", "months": "6"}, follow=True)
-
-    assert "Removed 2 entries older than" in response.content.decode()
-    remaining = set(JournalEntry.objects.values_list("pk", flat=True))
-    assert old_own.pk not in remaining and old_system.pk not in remaining
-    assert {old_foreign.pk, recent.pk} <= remaining
-    assert JournalEntry.objects.get(source="journal").event == "old_entries_removed"
+A_YEAR_AGO = -365 * 24 * 60
 
 
-def test_posting_an_invalid_age_removes_nothing(cleaner_client):
-    _entry(0)
+def test_preview_lists_the_old_info_entries_per_source_and_removes_nothing(cleaner_client):
+    _entry(A_YEAR_AGO, source="dataexchange.hr_sync", event="synced", level=Level.INFO)
+    _entry(A_YEAR_AGO + 10, source="dataexchange.hr_sync", event="synced", level=Level.INFO)
+    _entry(A_YEAR_AGO)  # an event, at Success
 
-    response = cleaner_client.post(CLEANUP_URL, {"action": "older", "months": "1"})
+    response = cleaner_client.get(CLEANUP_OLD_URL, {"months": "6"})
 
     assert response.status_code == 200
-    assert response.context["form"].errors
+    assert response.context["total"] == 2
+    assert [(group["source"], group["count"]) for group in response.context["groups"]] == [("dataexchange.hr_sync", 2)]
+    assert JournalEntry.objects.count() == 3
+
+
+def test_posting_old_removes_only_old_visible_info_entries(cleaner_client, tenant):
+    _entry(A_YEAR_AGO, tenant=tenant, level=Level.INFO)
+    _entry(A_YEAR_AGO, source="dataexchange.hr_sync", event="synced", level=Level.INFO)
+    kept = [
+        _entry(A_YEAR_AGO, tenant=Tenant.objects.create(name="Foreign"), level=Level.INFO),
+        _entry(A_YEAR_AGO),
+        _entry(A_YEAR_AGO, level=Level.WARNING),
+        JournalEntry.objects.log(source="pytest.topic", event="happened", summary="Recent", level=Level.INFO),
+    ]
+
+    response = cleaner_client.post(CLEANUP_OLD_URL, {"months": "6"}, follow=True)
+
+    assert response.redirect_chain[-1][0] == reverse("journal:index")
+    assert "Removed 2 Info entries older than" in response.content.decode()
+    remaining = set(JournalEntry.objects.exclude(source="journal").values_list("pk", flat=True))
+    assert remaining == {entry.pk for entry in kept}
+    record = JournalEntry.objects.get(source="journal")
+    assert (record.event, record.level) == ("old_entries_removed", Level.SUCCESS)
+    assert "dataexchange.hr_sync synced: 1 removed" in record.body
+
+
+def test_an_invalid_age_leads_back_and_removes_nothing(cleaner_client):
+    _entry(A_YEAR_AGO, level=Level.INFO)
+
+    response = cleaner_client.post(CLEANUP_OLD_URL, {"months": "1"})
+
+    assert response.url == CLEANUP_URL
     assert JournalEntry.objects.count() == 1

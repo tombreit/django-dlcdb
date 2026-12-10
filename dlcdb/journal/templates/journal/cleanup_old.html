@@ -1,0 +1,75 @@
+{% extends "theme/_base.html" %}
+{% load i18n %}
+
+{% comment %}
+Preview of the age cleanup, like Django's delete confirmation: what would be
+removed, per source and event. Nothing is removed until the form is submitted.
+{% endcomment %}
+
+{% block title %}{% translate "Remove old Info entries" %}{% endblock title %}
+
+{% block breadcrumbs %}
+  {{ block.super }}
+  <li class="breadcrumb-item"><a href="{{ cleanup_url }}">{% translate "Clean up journal" %}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{% translate "Remove old Info entries" %}</li>
+{% endblock breadcrumbs %}
+
+{% block body %}
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3 border-bottom">
+    <h1 class="h3 mb-0 me-auto">{% translate "Remove old Info entries" %}</h1>
+    {% include "theme/includes/_back_link.html" with url=cleanup_url %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-10 col-xl-9">
+      <section class="card card-filled mb-4">
+        <div class="card-header d-flex align-items-center gap-2">
+          <i class="bi bi-calendar-x text-primary"></i>
+          <h2 class="h6 mb-0">{% blocktranslate with months=months cutoff=cutoff|date:"Y-m-d" %}Older than {{ months }} months (before {{ cutoff }}){% endblocktranslate %}</h2>
+        </div>
+        <div class="card-body">
+          {% if total %}
+            <p>
+              {% blocktranslate count counter=total %}This Info entry you can see will be removed. Success entries, warnings and errors stay.{% plural %}These {{ counter }} Info entries you can see will be removed. Success entries, warnings and errors stay.{% endblocktranslate %}
+            </p>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">{% translate "Source" %}</th>
+                    <th scope="col" class="text-end">{% translate "Entries" %}</th>
+                    <th scope="col" class="text-nowrap">{% translate "Oldest" %}</th>
+                    <th scope="col" class="text-nowrap">{% translate "Newest" %}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for group in groups %}
+                    <tr>
+                      <td class="small"><code>{{ group.source }}</code><div class="text-muted">{{ group.event }}</div></td>
+                      <td class="text-end"><span class="badge text-bg-light border">{{ group.count }}</span></td>
+                      <td class="text-nowrap small text-muted">{{ group.first|date:"Y-m-d H:i" }}</td>
+                      <td class="text-nowrap small text-muted">{{ group.latest|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="months" value="{{ months }}">
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-danger" type="submit">
+                  <i class="bi bi-trash"></i>
+                  {% blocktranslate count counter=total %}Remove {{ counter }} Info entry{% plural %}Remove {{ counter }} Info entries{% endblocktranslate %}
+                </button>
+                <a class="btn btn-outline-secondary" href="{{ cleanup_url }}">{% translate "Cancel" %}</a>
+              </div>
+            </form>
+          {% else %}
+            <p class="mb-0"><i class="bi bi-check-circle text-success"></i> {% translate "No Info entries to remove." %}</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock body %}
