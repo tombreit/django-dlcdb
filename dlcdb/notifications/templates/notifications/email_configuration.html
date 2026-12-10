@@ -4,11 +4,26 @@
 {% load i18n %}
 
 {% comment %}
-Settings › Email: the shared settings form, and beside it where the error mails go
-(ADMINS, in .env).
+Settings › Email: the shared settings form, and beside it the test mail and where
+the error mails go (ADMINS, in .env).
 {% endcomment %}
 
 {% block detail_sidebar %}
+  <section class="card card-filled mb-3">
+    <div class="card-header d-flex align-items-center gap-2">
+      <i class="bi bi-send text-primary"></i>
+      <h2 class="h6 mb-0">{% translate "Test mail" %}</h2>
+    </div>
+    <div class="card-body">
+      <p class="form-text mt-0">{% blocktranslate with email=request.user.email %}Sends a test mail to {{ email }} through the saved server: save your changes first.{% endblocktranslate %}</p>
+      <form method="post" action="{% url 'notifications:send_test_email' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary">
+          <i class="bi bi-send"></i> {% translate "Send a test mail to me" %}
+        </button>
+      </form>
+    </div>
+  </section>
   <section class="card card-filled mb-3">
     <div class="card-header d-flex align-items-center gap-2">
       <i class="bi bi-bug text-primary"></i>

@@ -3,12 +3,14 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 """
-Settings › Email: superusers only, the password never in the browser, and the
-default mailer sending through the saved server.
+Settings › Email: superusers only, the password never in the browser, the
+default mailer sending through the saved server, and the test mail.
 """
 
 import pytest
+from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
 from django.core import mail
 from django.forms.models import model_to_dict
 from django.test import override_settings
@@ -21,6 +23,7 @@ from dlcdb.notifications.models import EmailConfiguration
 pytestmark = pytest.mark.django_db
 
 URL = reverse("notifications:email_configuration")
+TEST_URL = reverse("notifications:send_test_email")
 
 # The test runner replaces every mailer with locmem; these tests need the real one.
 PAGE_MAILER = override_settings(MAILERS={"default": {"BACKEND": "dlcdb.notifications.backends.EmailBackend"}})
@@ -73,6 +76,7 @@ def test_only_superusers_open_the_page(client, make_user):
 
     assert client.get(URL).status_code == 403
     assert client.post(URL, {"host": "smtp.evil.example.net", "port": 25}).status_code == 403
+    assert client.post(TEST_URL).status_code == 403
     assert EmailConfiguration.load().host == "localhost"
 
 
@@ -101,3 +105,24 @@ def test_starttls_and_ssl_exclude_each_other(superuser_client, email_config):
     response = _post(superuser_client, email_config, use_ssl=True)
 
     assert "use_ssl" in response.context["form"].errors
+
+
+def test_the_test_mail_goes_to_the_superuser(superuser_client):
+    response = superuser_client.post(TEST_URL)
+
+    assert response.url == URL
+    assert mail.outbox[0].to == ["root@example.com"]
+    assert [str(message) for message in get_messages(response.wsgi_request)] == ["Test mail sent to root@example.com."]
+
+
+@PAGE_MAILER
+def test_a_failed_test_mail_shows_the_error(superuser_client, email_config):
+    # Nothing listens on port 1: the connection is refused at once.
+    email_config.host, email_config.port, email_config.use_tls = "127.0.0.1", 1, False
+    email_config.save()
+
+    response = superuser_client.post(TEST_URL)
+
+    [message] = get_messages(response.wsgi_request)
+    assert message.level == messages.ERROR
+    assert str(message).startswith("The test mail failed: ")
