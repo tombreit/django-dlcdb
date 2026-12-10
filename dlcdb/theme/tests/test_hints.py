@@ -9,8 +9,10 @@ apps, not the legacy admin changelists.
 
 import re
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
+from django.contrib.sites.models import Site
 from django.test import TestCase
 from django.urls import reverse
 
@@ -184,6 +186,25 @@ class StickyHintsTests(BaseTest):
         branding.save()
         response = self.client.get(self.dashboard_url)
         self.assertNotContains(response, "No IT department contact email configured under Settings › Organization!")
+
+    def test_example_com_hint_nags_superusers_until_a_domain_is_set(self):
+        hint = "No domain configured under Settings › Organization: links in mails point to example.com!"
+        # Django caches the Sites entry per process; the rollback leaves that cache alone.
+        Site.objects.clear_cache()
+        self.addCleanup(Site.objects.clear_cache)
+
+        response = self.client.get(self.dashboard_url)
+        self.assertContains(response, hint)
+        self.assertContains(response, f"{reverse('organization:branding')}#web-address")
+
+        # Only superusers may set the domain, so only they see the hint.
+        self.client.force_login(get_user_model().objects.create_user(username="plain", email="plain@example.com"))
+        self.assertNotContains(self.client.get(self.dashboard_url), hint)
+
+        Site.objects.filter(pk=settings.SITE_ID).update(domain="dlcdb.example.org")
+        Site.objects.clear_cache()
+        self.client.force_login(self.user)
+        self.assertNotContains(self.client.get(self.dashboard_url), hint)
 
 
 class SetupHintsTests(TestCase):

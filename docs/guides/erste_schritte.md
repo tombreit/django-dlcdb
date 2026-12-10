@@ -8,7 +8,7 @@ Der Superuser dient der Einrichtung. Für die tägliche Arbeit werden Benutzerko
 
 ## 2. Organisation
 
-Logo und Organisationsname unter *Einstellungen › Organisation* eintragen.
+Logo und Organisationsname unter *Einstellungen › Organisation* eintragen. Dort setzt der Superuser unter *Webadresse* auch die Domain der Instanz: Links in Mails, auch die zum Zurücksetzen des Passworts, zeigen dorthin.
 
 ## 3. Mandant anlegen
 

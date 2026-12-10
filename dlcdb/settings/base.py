@@ -140,13 +140,15 @@ MANAGERS = ADMINS
 EMAIL_SUBJECT_PREFIX = env.str("EMAIL_SUBJECT_PREFIX", default="[DLCDB] ")
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="mail@example.org")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# The SMTP server is set on Settings › Email (dlcdb.notifications.backends). With
+# DEBUG, mails go to the console: a copy of the production database mails nobody.
 MAILERS = {
     "default": {
-        "BACKEND": env.str("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"),
+        "BACKEND": "django.core.mail.backends.console.EmailBackend"
+        if DEBUG
+        else "dlcdb.notifications.backends.EmailBackend",
     },
 }
-if env.str("EMAIL_HOST", default=""):
-    MAILERS["default"]["OPTIONS"] = {"host": env.str("EMAIL_HOST"), "port": env.int("EMAIL_PORT", default=25)}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -556,7 +558,8 @@ SAP_LIST_COMPARISON_RESULT_FOLDER = "sap_list_comparison_results"
 
 # UDB integration is configured at runtime via the admin-managed
 # `dlcdb.dataexchange.models.UdbSyncConfiguration` singleton, not via env/settings.
-# So is LDAP, on Settings › LDAP (`dlcdb.ldapadapter.models.LdapConfiguration`).
+# So is LDAP, on Settings › LDAP (`dlcdb.ldapadapter.models.LdapConfiguration`), and
+# the SMTP server, on Settings › Email (`dlcdb.notifications.models.EmailConfiguration`).
 
 PERSON_IMAGE_UPLOAD_DIR = "person_images"
 

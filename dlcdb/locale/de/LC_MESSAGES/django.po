@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 12:41+0100\n"
+"POT-Creation-Date: 2026-12-10 15:49+0100\n"
 "PO-Revision-Date: 2026-11-19 22:23+0100\n"
 "Last-Translator: Thomas Breitner <t.breitner@mpicc.de>\n"
 "Language-Team: \n"
@@ -306,7 +306,7 @@ msgstr "Datenhaltung"
 
 #: dlcdb/accounts/permissions.py:93
 #: dlcdb/dataexchange/templates/dataexchange/import_preview.html:9
-#: dlcdb/templates/admin/navbar.html:63 dlcdb/theme/context_processors.py:233
+#: dlcdb/templates/admin/navbar.html:63 dlcdb/theme/context_processors.py:234
 #: dlcdb/theme/templates/theme/_settings_base.html:26
 #: dlcdb/theme/templates/theme/includes/navbar.html:81
 #: dlcdb/theme/templates/theme/includes/navbar.html:83
@@ -518,7 +518,7 @@ msgstr ""
 "festgelegt."
 
 #: dlcdb/accounts/templates/accounts/groups/includes/_form_fields.html:138
-#: dlcdb/theme/context_processors.py:399 dlcdb/theme/context_processors.py:421
+#: dlcdb/theme/context_processors.py:400 dlcdb/theme/context_processors.py:422
 msgid "Assign groups to tenants?"
 msgstr "Gruppen Mandanten zuordnen?"
 
@@ -678,6 +678,7 @@ msgstr "Konto"
 
 #: dlcdb/accounts/templates/accounts/users/add.html:43
 #: dlcdb/accounts/templates/accounts/users/detail.html:33
+#: dlcdb/notifications/models.py:424
 msgid "Password"
 msgstr "Passwort"
 
@@ -698,6 +699,7 @@ msgid "User"
 msgstr "Benutzer"
 
 #: dlcdb/accounts/templates/accounts/users/detail.html:27
+#: dlcdb/notifications/models.py:421
 msgid "Username"
 msgstr "Benutzername"
 
@@ -2120,7 +2122,7 @@ msgstr "Ausleih-Ordnungen"
 msgid "Organizational unit"
 msgstr "Organisationseinheit"
 
-#: dlcdb/core/models/person.py:35 dlcdb/organization/navigation.py:22
+#: dlcdb/core/models/person.py:35 dlcdb/organization/navigation.py:24
 msgid "Organizational units"
 msgstr "Organisationseinheiten"
 
@@ -2130,7 +2132,7 @@ msgid "Position"
 msgstr "Position"
 
 #: dlcdb/core/models/person.py:49 dlcdb/core/models/person.py:142
-#: dlcdb/organization/navigation.py:33
+#: dlcdb/organization/navigation.py:35
 #: dlcdb/persons/templates/persons/detail.html:51
 #: dlcdb/smallstuff/templates/smallstuff/includes/person_list_item.html:90
 msgid "Positions"
@@ -2165,7 +2167,7 @@ msgid "Photo"
 msgstr "Foto"
 
 #: dlcdb/core/models/person.py:211 dlcdb/dashboard/search.py:196
-#: dlcdb/organization/views.py:46 dlcdb/organization/views.py:64
+#: dlcdb/organization/views.py:52 dlcdb/organization/views.py:70
 #: dlcdb/persons/apps.py:12 dlcdb/rooms/templates/rooms/detail.html:78
 #: dlcdb/rooms/templates/rooms/index.html:49
 msgid "Persons"
@@ -3016,7 +3018,7 @@ msgstr "Datei prüfen (Testlauf)"
 #: dlcdb/dataexchange/templates/dataexchange/import_preview.html:8
 #: dlcdb/notifications/templates/notifications/message/preview.html:39
 #: dlcdb/tenants/templates/tenants/actions/assign.html:12
-#: dlcdb/theme/context_processors.py:233
+#: dlcdb/theme/context_processors.py:234
 msgid "Home"
 msgstr "Home"
 
@@ -3525,7 +3527,7 @@ msgstr ""
 msgid "The LDAP server answers: %(reason)s."
 msgstr "Der LDAP-Server antwortet: %(reason)s."
 
-#: dlcdb/ldapadapter/forms.py:55
+#: dlcdb/ldapadapter/forms.py:55 dlcdb/notifications/forms.py:90
 msgid "A password is stored; leave the field as it is to keep it."
 msgstr ""
 "Ein Passwort ist gespeichert; lassen Sie das Feld unverändert, um es zu "
@@ -4256,6 +4258,10 @@ msgstr "Neue Lizenz"
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
+#: dlcdb/notifications/forms.py:97
+msgid "The host changed: enter the password again."
+msgstr "Der Host wurde geändert: Passwort erneut eingeben."
+
 #: dlcdb/notifications/intervals.py:26
 msgid "Specific Date/Time"
 msgstr "Spezifisches Datum/Zeit"
@@ -4284,56 +4290,56 @@ msgstr "Jeden Monat"
 msgid "Every Year"
 msgstr "Jedes Jahr"
 
-#: dlcdb/notifications/models.py:74
+#: dlcdb/notifications/models.py:76
 msgid "Return overdue"
 msgstr "Überfällige Rückgabe"
 
-#: dlcdb/notifications/models.py:75
+#: dlcdb/notifications/models.py:77
 msgid "Is new PC or notebook"
 msgstr "Ist neuer PC oder Notebook"
 
-#: dlcdb/notifications/models.py:76
+#: dlcdb/notifications/models.py:78
 msgid "Is PC or notebook"
 msgstr "Ist PC oder Notebook"
 
-#: dlcdb/notifications/models.py:77
+#: dlcdb/notifications/models.py:79
 msgid "Is PC"
 msgstr "Ist PC"
 
-#: dlcdb/notifications/models.py:78
+#: dlcdb/notifications/models.py:80
 msgid "Is notebook"
 msgstr "Ist Notebook"
 
-#: dlcdb/notifications/models.py:79
+#: dlcdb/notifications/models.py:81
 msgid "Has SAP number"
 msgstr "Hat SAP-Nummer"
 
-#: dlcdb/notifications/models.py:80
+#: dlcdb/notifications/models.py:82
 msgid "Licence expires"
 msgstr "Lizenz läuft ab"
 
-#: dlcdb/notifications/models.py:85
+#: dlcdb/notifications/models.py:87
 msgid "Type of event"
 msgstr "Art des Ereignisses"
 
-#: dlcdb/notifications/models.py:91
+#: dlcdb/notifications/models.py:93
 msgid "Condition"
 msgstr "Bedingung"
 
-#: dlcdb/notifications/models.py:92
+#: dlcdb/notifications/models.py:94
 msgid "Only for report events: restrict which records are reported."
 msgstr "Nur für Berichte: schränkt ein, welche Records gemeldet werden."
 
-#: dlcdb/notifications/models.py:98
+#: dlcdb/notifications/models.py:100
 #: dlcdb/notifications/templates/notifications/index.html:46
 msgid "Interval"
 msgstr "Interval"
 
-#: dlcdb/notifications/models.py:108
+#: dlcdb/notifications/models.py:110
 msgid "Notify without updates"
 msgstr "Benachrichtigung auch ohne Updates"
 
-#: dlcdb/notifications/models.py:109
+#: dlcdb/notifications/models.py:111
 msgid ""
 "Also send an email when no records match. Useful for testing the email "
 "functionality."
@@ -4341,7 +4347,7 @@ msgstr ""
 "Auch dann eine Email senden, wenn keine Records zutreffen. Nützlich, um den "
 "Email-Versand zu testen."
 
-#: dlcdb/notifications/models.py:120
+#: dlcdb/notifications/models.py:122
 msgid ""
 "When the next message should be sent. Based on the interval setting. "
 "Subscriptions with a date/time in the past are due for processing."
@@ -4350,46 +4356,88 @@ msgstr ""
 "Abonnements mit Datum/Zeit in der Vergangenheit werden als Nächstes "
 "verarbeitet."
 
-#: dlcdb/notifications/models.py:154
+#: dlcdb/notifications/models.py:156
 msgid "Report subscriptions are not device-specific."
 msgstr "Bericht-Abonnements sind nicht gerätespezifisch."
 
-#: dlcdb/notifications/models.py:156
+#: dlcdb/notifications/models.py:158
 msgid "Report subscriptions need a recurring interval."
 msgstr "Bericht-Abonnements benötigen ein wiederkehrendes Intervall."
 
-#: dlcdb/notifications/models.py:163
+#: dlcdb/notifications/models.py:165
 msgid "Immediately/hourly intervals are only allowed in development mode."
 msgstr "Sofortige/stündliche Intervalle sind nur im Entwicklungsmodus erlaubt."
 
-#: dlcdb/notifications/models.py:171
+#: dlcdb/notifications/models.py:173
 msgid "Overdue notifications can only be created for \"lent\" records."
 msgstr ""
 "Überfällig-Benachrichtigungen sind nur für \"Verliehen\"-Records möglich."
 
-#: dlcdb/notifications/models.py:179
+#: dlcdb/notifications/models.py:181
 msgid "You already have a subscription for this report."
 msgstr "Sie haben diesen Bericht bereits abonniert."
 
-#: dlcdb/notifications/models.py:183
+#: dlcdb/notifications/models.py:185
 msgid "Conditions are only available for report subscriptions."
 msgstr "Bedingungen gibt es nur für Bericht-Abonnements."
 
-#: dlcdb/notifications/models.py:186
+#: dlcdb/notifications/models.py:188
 msgid "Device subscriptions need a device."
 msgstr "Geräte-Abonnements benötigen ein Gerät."
 
-#: dlcdb/notifications/models.py:194
+#: dlcdb/notifications/models.py:196
 msgid "You already have a subscription for this event and device."
 msgstr "Sie haben dieses Event für dieses Gerät bereits abonniert."
 
-#: dlcdb/notifications/models.py:379
+#: dlcdb/notifications/models.py:381
 msgid "Message"
 msgstr "Nachricht"
 
-#: dlcdb/notifications/models.py:380
+#: dlcdb/notifications/models.py:382
 msgid "Messages"
 msgstr "Nachrichten"
+
+#: dlcdb/notifications/models.py:402
+msgid "Host"
+msgstr "Host"
+
+#: dlcdb/notifications/models.py:405
+msgid "Port"
+msgstr "Port"
+
+#: dlcdb/notifications/models.py:406
+msgid "Usually 25 or 587 with STARTTLS, 465 with SSL/TLS."
+msgstr "Meist 25 oder 587 mit STARTTLS, 465 mit SSL/TLS."
+
+#: dlcdb/notifications/models.py:410
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+#: dlcdb/notifications/models.py:411
+msgid "Encrypt the connection after connecting (usually port 587)."
+msgstr ""
+"Verschlüsselt die Verbindung nach dem Verbindungsaufbau (meist Port 587)."
+
+#: dlcdb/notifications/models.py:415
+msgid "SSL/TLS"
+msgstr "SSL/TLS"
+
+#: dlcdb/notifications/models.py:416
+msgid "Encrypt the connection from the start (usually port 465)."
+msgstr "Verschlüsselt die Verbindung von Anfang an (meist Port 465)."
+
+#: dlcdb/notifications/models.py:422
+msgid "Empty: DLCDB sends without logging in."
+msgstr "Leer: Die DLCDB versendet ohne Anmeldung."
+
+#: dlcdb/notifications/models.py:427 dlcdb/notifications/models.py:428
+#: dlcdb/notifications/navigation.py:22
+msgid "Email server"
+msgstr "Mailserver"
+
+#: dlcdb/notifications/models.py:438
+msgid "Choose STARTTLS or SSL/TLS, not both."
+msgstr "Wählen Sie STARTTLS oder SSL/TLS, nicht beides."
 
 #: dlcdb/notifications/navigation.py:11
 msgid "Notification messages"
@@ -4403,6 +4451,48 @@ msgstr ""
 #: dlcdb/notifications/navigation.py:14
 msgid "mails, email, outbox, queue, errors, subscriptions"
 msgstr "Mails, Email, Postausgang, Warteschlange, Fehler, Abonnements"
+
+#: dlcdb/notifications/navigation.py:24
+msgid "The SMTP server every mail of DLCDB goes out through"
+msgstr "Der SMTP-Server, über den die DLCDB jede Mail versendet"
+
+#: dlcdb/notifications/navigation.py:25
+msgid "SMTP, mail, host, port, STARTTLS, SSL, TLS, login, password"
+msgstr ""
+"SMTP, Mail, Email, Host, Port, STARTTLS, SSL, TLS, Anmeldung, Login, Passwort"
+
+#: dlcdb/notifications/templates/notifications/email_configuration.html:15
+msgid "Test mail"
+msgstr "Testmail"
+
+#: dlcdb/notifications/templates/notifications/email_configuration.html:18
+#, python-format
+msgid ""
+"Sends a test mail to %(email)s through the saved server: save your changes "
+"first."
+msgstr ""
+"Sendet über den gespeicherten Server eine Testmail an %(email)s: Speichern "
+"Sie Ihre Änderungen vorher."
+
+#: dlcdb/notifications/templates/notifications/email_configuration.html:22
+msgid "Send a test mail to me"
+msgstr "Testmail an mich senden"
+
+#: dlcdb/notifications/templates/notifications/email_configuration.html:30
+msgid "Error mails"
+msgstr "Fehlermails"
+
+#: dlcdb/notifications/templates/notifications/email_configuration.html:33
+msgid ""
+"Unexpected errors are mailed through this server to the ADMINS in the .env "
+"file, which only whoever runs the server can change."
+msgstr ""
+"Unerwartete Fehler gehen über diesen Server per Mail an die ADMINS aus "
+"der .env-Datei, die nur ändern kann, wer den Server betreibt."
+
+#: dlcdb/notifications/templates/notifications/email_configuration.html:38
+msgid "Nobody: ADMINS is empty."
+msgstr "Niemand: ADMINS ist leer."
 
 #: dlcdb/notifications/templates/notifications/index.html:5
 #: dlcdb/notifications/templates/notifications/index.html:12
@@ -4478,37 +4568,69 @@ msgstr "Abonnement löschen?"
 msgid "You have no subscriptions yet."
 msgstr "Noch keine Abonnements."
 
-#: dlcdb/notifications/views.py:55
+#: dlcdb/notifications/views.py:60
 msgid "Subscription added."
 msgstr "Abonnement hinzugefügt."
 
-#: dlcdb/notifications/views.py:78
+#: dlcdb/notifications/views.py:83
 msgid "Subscription deleted."
 msgstr "Abonnement gelöscht."
 
-#: dlcdb/notifications/views.py:88
+#: dlcdb/notifications/views.py:93
 msgid "Report has been sent via email."
 msgstr "Bericht wurde via Email versendet."
 
-#: dlcdb/notifications/views.py:90
+#: dlcdb/notifications/views.py:95
 msgid "No report sent."
 msgstr "Kein Bericht versendet."
 
-#: dlcdb/notifications/views.py:100
+#: dlcdb/notifications/views.py:105
 msgid "Subscription activated."
 msgstr "Abonnement aktiviert."
 
-#: dlcdb/notifications/views.py:102
+#: dlcdb/notifications/views.py:107
 msgid "Subscription deactivated."
 msgstr "Abonnement deaktiviert."
 
+#: dlcdb/notifications/views.py:133
+#, python-format
+msgid "The test mail failed: %(error)s"
+msgstr "Die Testmail ist fehlgeschlagen: %(error)s"
+
+#: dlcdb/notifications/views.py:135
+#, python-format
+msgid "Test mail sent to %(email)s."
+msgstr "Testmail an %(email)s gesendet."
+
+#: dlcdb/notifications/views.py:141
+msgid "Only superusers may open the email settings."
+msgstr "Nur Superuser dürfen die Mail-Einstellungen öffnen."
+
 #: dlcdb/organization/apps.py:12 dlcdb/organization/models.py:111
 #: dlcdb/organization/models.py:112 dlcdb/organization/navigation.py:11
-#: dlcdb/theme/context_processors.py:34
+#: dlcdb/theme/context_processors.py:35
 msgid "Organization"
 msgstr "Organisation"
 
-#: dlcdb/organization/forms.py:58
+#: dlcdb/organization/forms.py:26
+msgid ""
+"The host name links in mails point to, password reset links included, "
+"without https://: e.g. dlcdb.example.org. Only superusers change it. After a "
+"change, restart DLCDB and its task runner."
+msgstr ""
+"Der Hostname, auf den Links in Mails zeigen, auch die zum Zurücksetzen des "
+"Passworts, ohne https://: z. B. dlcdb.example.org. Nur Superuser ändern ihn. "
+"Starten Sie nach einer Änderung die DLCDB und ihren Task Runner neu."
+
+#: dlcdb/organization/forms.py:30
+msgid "Names this instance in the password reset mail."
+msgstr "Der Name dieser Instanz in der Mail zum Zurücksetzen des Passworts."
+
+#: dlcdb/organization/forms.py:71
+msgid "Only the host name: no https:// and no path."
+msgstr "Nur der Hostname: kein https:// und kein Pfad."
+
+#: dlcdb/organization/forms.py:93
 msgid ""
 "The HR API sync finds the entries it fills by their name: after a rename, "
 "its next run adds the old name again."
@@ -4633,29 +4755,34 @@ msgstr ""
 "Wenn Sie die Dokumentation selbst hosten, tragen Sie hier ihre URL ein."
 
 #: dlcdb/organization/navigation.py:13
-msgid "Name, address, IT contact, logos, room plan and documentation link"
-msgstr "Name, Adresse, IT-Kontakt, Logos, Raumplan und Link zur Dokumentation"
+msgid ""
+"Name, address, IT contact, logos, room plan, documentation link and web "
+"address"
+msgstr ""
+"Name, Adresse, IT-Kontakt, Logos, Raumplan, Link zur Dokumentation und "
+"Webadresse"
 
-#: dlcdb/organization/navigation.py:14
+#: dlcdb/organization/navigation.py:15
 msgid ""
 "branding, abbreviation, website, street, city, phone, email, figurative "
-"mark, docs"
+"mark, docs, domain, site"
 msgstr ""
-"Branding, Abkürzung, Website, Straße, Ort, Telefon, Email, Bildmarke, Doku"
+"Branding, Abkürzung, Website, Straße, Ort, Telefon, Email, Bildmarke, Doku, "
+"Domain, Site, Webadresse"
 
-#: dlcdb/organization/navigation.py:24
+#: dlcdb/organization/navigation.py:26
 msgid "The units persons belong to"
 msgstr "Die Einheiten, zu denen Personen gehören"
 
-#: dlcdb/organization/navigation.py:25
+#: dlcdb/organization/navigation.py:27
 msgid "departments, institutes"
 msgstr "Abteilungen, Institute"
 
-#: dlcdb/organization/navigation.py:35
+#: dlcdb/organization/navigation.py:37
 msgid "The positions persons hold"
 msgstr "Die Positionen, die Personen innehaben"
 
-#: dlcdb/organization/navigation.py:36
+#: dlcdb/organization/navigation.py:38
 msgid "job titles, functions"
 msgstr "Stellen, Funktionen"
 
@@ -4677,6 +4804,11 @@ msgstr "IT-Abteilung"
 #: dlcdb/organization/templates/organization/includes/_branding_fields.html:48
 msgid "Files and links"
 msgstr "Dateien und Links"
+
+#: dlcdb/organization/templates/organization/branding.html:30
+#: dlcdb/organization/templates/organization/includes/_branding_fields.html:64
+msgid "Web address"
+msgstr "Webadresse"
 
 #: dlcdb/persons/forms.py:73
 msgid "The image can't be read; it may be damaged or incomplete."
@@ -5316,7 +5448,8 @@ msgid "Thanks for spending some quality time with the DLCDB today."
 msgstr "Danke für die Zeit, die Sie heute mit Ihrer DLCDB verbracht haben."
 
 #: dlcdb/templates/registration/login.html:12
-#: dlcdb/templates/registration/login.html:65
+#: dlcdb/templates/registration/login.html:66
+#: dlcdb/templates/registration/password_reset_complete.html:8
 msgid "Log in"
 msgstr "Anmelden"
 
@@ -5333,12 +5466,78 @@ msgstr ""
 msgid "Show password"
 msgstr "Passwort anzeigen"
 
-#: dlcdb/templates/registration/login.html:70
+#: dlcdb/templates/registration/login.html:63
+msgid "Forgot your password?"
+msgstr "Passwort vergessen?"
+
+#: dlcdb/templates/registration/login.html:71
 #, python-format
 msgid "Trouble logging in? Contact <a href=\"mailto:%(email)s\">%(email)s</a>."
 msgstr ""
 "Probleme bei der Anmeldung? Wenden Sie sich an <a href=\"mailto:"
 "%(email)s\">%(email)s</a>."
+
+#: dlcdb/templates/registration/password_reset_complete.html:7
+msgid "Your password has been set.  You may go ahead and log in now."
+msgstr "Ihr Passwort wurde zurückgesetzt. Sie können sich nun anmelden."
+
+#: dlcdb/templates/registration/password_reset_confirm.html:8
+msgid ""
+"Please enter your new password twice so we can verify you typed it in "
+"correctly."
+msgstr ""
+"Bitte geben Sie Ihr neues Passwort zweimal ein, damit wir überprüfen können, "
+"ob es richtig eingetippt wurde."
+
+#: dlcdb/templates/registration/password_reset_confirm.html:14
+msgid "Change my password"
+msgstr "Mein Passwort ändern"
+
+#: dlcdb/templates/registration/password_reset_confirm.html:17
+msgid ""
+"The password reset link was invalid, possibly because it has already been "
+"used.  Please request a new password reset."
+msgstr ""
+"Der Link zum Zurücksetzen Ihres Passworts ist ungültig, wahrscheinlich weil "
+"er schon einmal benutzt wurde. Bitte setzen Sie Ihr Passwort erneut zurück."
+
+#: dlcdb/templates/registration/password_reset_confirm.html:18
+#: dlcdb/templates/registration/password_reset_form.html:11
+msgid "Reset my password"
+msgstr "Mein Passwort zurücksetzen"
+
+#: dlcdb/templates/registration/password_reset_done.html:7
+msgid ""
+"We’ve emailed you instructions for setting your password, if an account "
+"exists with the email you entered. You should receive them shortly."
+msgstr ""
+"Wir haben eine E-Mail zum Zurücksetzen des Passwortes an die angegebene E-"
+"Mail-Adresse gesendet, sofern ein entsprechendes Konto existiert. Sie sollte "
+"in Kürze ankommen."
+
+#: dlcdb/templates/registration/password_reset_done.html:8
+msgid ""
+"If you don’t receive an email, please make sure you’ve entered the address "
+"you registered with, and check your spam folder."
+msgstr ""
+"Falls die E-Mail nicht angekommen sein sollte, bitte die E-Mail-Adresse auf "
+"Richtigkeit und gegebenenfalls den Spam-Ordner überprüfen."
+
+#: dlcdb/templates/registration/password_reset_done.html:9
+msgid ""
+"Accounts that log in through the directory (LDAP) get no email: their "
+"password is changed there."
+msgstr ""
+"Konten, die sich über das Verzeichnis (LDAP) anmelden, erhalten keine E-"
+"Mail: Ihr Passwort wird dort geändert."
+
+#: dlcdb/templates/registration/password_reset_form.html:7
+msgid ""
+"Forgotten your password? Enter your email address below, and we’ll email "
+"instructions for setting a new one."
+msgstr ""
+"Passwort vergessen? Einfach die E-Mail-Adresse unten eingeben und den "
+"Anweisungen zum Zurücksetzen des Passworts in der E-Mail folgen."
 
 #: dlcdb/templates/simple_history/_object_history_list.html:19
 msgid "Date/time"
@@ -5633,113 +5832,121 @@ msgstr "Mandant “%(tenant)s” wurde gelöscht."
 msgid "Theme"
 msgstr "Theme"
 
-#: dlcdb/theme/context_processors.py:35
+#: dlcdb/theme/context_processors.py:36
 msgid "Users and access"
 msgstr "Benutzer und Zugriff"
 
-#: dlcdb/theme/context_processors.py:36
+#: dlcdb/theme/context_processors.py:37
 msgid "Modules"
 msgstr "Module"
 
-#: dlcdb/theme/context_processors.py:37
+#: dlcdb/theme/context_processors.py:38
 msgid "Integrations"
 msgstr "Integrationen"
 
-#: dlcdb/theme/context_processors.py:38
+#: dlcdb/theme/context_processors.py:39
 msgid "Data and tools"
 msgstr "Daten und Werkzeuge"
 
-#: dlcdb/theme/context_processors.py:39
+#: dlcdb/theme/context_processors.py:40
 msgid "Logs"
 msgstr "Protokolle"
 
-#: dlcdb/theme/context_processors.py:308
+#: dlcdb/theme/context_processors.py:309
 #, python-format
 msgid "%(count)d device without record!"
 msgid_plural "%(count)d devices without record!"
 msgstr[0] "%(count)d Geräte ohne aktuellen Record!"
 msgstr[1] "%(count)d Geräte ohne aktuellen Record!"
 
-#: dlcdb/theme/context_processors.py:314
+#: dlcdb/theme/context_processors.py:315
 msgid "Add record?"
 msgstr "Einen Record hinzufügen?"
 
-#: dlcdb/theme/context_processors.py:331
+#: dlcdb/theme/context_processors.py:332
 #, python-format
 msgid "%(count)d device without tenant!"
 msgid_plural "%(count)d devices without tenant!"
 msgstr[0] "%(count)d Gerät ohne Mandant!"
 msgstr[1] "%(count)d Geräte ohne Mandant!"
 
-#: dlcdb/theme/context_processors.py:339
+#: dlcdb/theme/context_processors.py:340
 #, python-format
 msgid "%(count)d import without tenant!"
 msgid_plural "%(count)d imports without tenant!"
 msgstr[0] "%(count)d Import ohne Mandant!"
 msgstr[1] "%(count)d Importe ohne Mandant!"
 
-#: dlcdb/theme/context_processors.py:351
+#: dlcdb/theme/context_processors.py:352
 msgid "Assign a tenant?"
 msgstr "Mandant zuordnen?"
 
-#: dlcdb/theme/context_processors.py:373
+#: dlcdb/theme/context_processors.py:374
 msgid "No tenants yet: nobody sees any devices."
 msgstr "Noch keine Mandanten: Niemand sieht Geräte."
 
-#: dlcdb/theme/context_processors.py:375
+#: dlcdb/theme/context_processors.py:376
 msgid "Add a tenant?"
 msgstr "Mandant hinzufügen?"
 
-#: dlcdb/theme/context_processors.py:382
+#: dlcdb/theme/context_processors.py:383
 msgid "No groups yet: only superusers have permissions."
 msgstr "Noch keine Gruppen: Nur Superuser haben Berechtigungen."
 
-#: dlcdb/theme/context_processors.py:384 dlcdb/theme/context_processors.py:418
+#: dlcdb/theme/context_processors.py:385 dlcdb/theme/context_processors.py:419
 msgid "Create a group?"
 msgstr "Gruppe anlegen?"
 
-#: dlcdb/theme/context_processors.py:393
+#: dlcdb/theme/context_processors.py:394
 #, python-format
 msgid "Tenant %(names)s has no group: nobody sees its devices."
 msgid_plural "Tenants %(names)s have no group: nobody sees their devices."
 msgstr[0] "Mandant %(names)s hat keine Gruppe: Niemand sieht seine Geräte."
 msgstr[1] "Mandanten %(names)s haben keine Gruppe: Niemand sieht ihre Geräte."
 
-#: dlcdb/theme/context_processors.py:408
+#: dlcdb/theme/context_processors.py:409
 msgid "None of your groups belongs to a tenant, so you see no devices."
 msgstr ""
 "Keine Ihrer Gruppen gehört zu einem Mandanten, daher sehen Sie keine Geräte."
 
-#: dlcdb/theme/context_processors.py:435
+#: dlcdb/theme/context_processors.py:436
 msgid "No room configured as 'is_external'!"
 msgstr "Kein Raum als 'is_external' konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:437 dlcdb/theme/context_processors.py:447
+#: dlcdb/theme/context_processors.py:438 dlcdb/theme/context_processors.py:448
 msgid "Configure one?"
 msgstr "Konfigurieren?"
 
-#: dlcdb/theme/context_processors.py:445
+#: dlcdb/theme/context_processors.py:446
 msgid "No room configured as 'is_auto_return_room'!"
 msgstr "Kein \"Auto return\" Raum konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:455
+#: dlcdb/theme/context_processors.py:456
 msgid "No rooms defined yet."
 msgstr "Bisher wurden keine Räume  eingegeben."
 
-#: dlcdb/theme/context_processors.py:457
+#: dlcdb/theme/context_processors.py:458
 msgid "Add some rooms?"
 msgstr "Räume hinzufügen?"
 
-#: dlcdb/theme/context_processors.py:468
+#: dlcdb/theme/context_processors.py:469
 msgid ""
 "No IT department contact email configured under Settings › Organization!"
 msgstr ""
 "Keine Kontakt-Email der IT-Abteilung unter Einstellungen › Organisation "
 "konfiguriert!"
 
-#: dlcdb/theme/context_processors.py:470
+#: dlcdb/theme/context_processors.py:471 dlcdb/theme/context_processors.py:482
 msgid "Configure it?"
 msgstr "Konfigurieren?"
+
+#: dlcdb/theme/context_processors.py:480
+msgid ""
+"No domain configured under Settings › Organization: links in mails point to "
+"example.com!"
+msgstr ""
+"Keine Domain unter Einstellungen › Organisation konfiguriert: Links in Mails "
+"zeigen auf example.com!"
 
 #: dlcdb/theme/device_state.py:105 dlcdb/theme/device_state.py:118
 msgid "Previous records for this device"

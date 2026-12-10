@@ -12,6 +12,8 @@ from simple_history.models import HistoricalRecords
 
 from dlcdb.core import lifecycle
 from dlcdb.core.models import Device
+from dlcdb.core.models.abstracts import SingletonBaseModel
+from dlcdb.core.models.fields import EncryptedTextField
 
 from .email_footer import email_footer_context
 from .intervals import INTERVAL_DETAILS, NotificationInterval
@@ -385,3 +387,52 @@ class Message(models.Model):
                 name="message_has_recipient_source",
             ),
         ]
+
+
+class EmailConfiguration(SingletonBaseModel):
+    """
+    Settings › Email: the SMTP server every mail goes out through (``backends.EmailBackend``).
+    The fields are the options of Django's SMTP backend, with its defaults. The sender,
+    the subject prefix and ``ADMINS`` stay settings (``.env``): Django reads them itself.
+
+    Superusers only, and no model permissions (a permission would be offered on the
+    group pages): whoever sets the server reads every mail, password reset links included.
+    """
+
+    host = models.CharField(max_length=255, default="localhost", verbose_name=_("Host"))
+    port = models.PositiveIntegerField(
+        default=25,
+        verbose_name=_("Port"),
+        help_text=_("Usually 25 or 587 with STARTTLS, 465 with SSL/TLS."),
+    )
+    use_tls = models.BooleanField(
+        default=False,
+        verbose_name=_("STARTTLS"),
+        help_text=_("Encrypt the connection after connecting (usually port 587)."),
+    )
+    use_ssl = models.BooleanField(
+        default=False,
+        verbose_name=_("SSL/TLS"),
+        help_text=_("Encrypt the connection from the start (usually port 465)."),
+    )
+    username = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name=_("Username"),
+        help_text=_("Empty: DLCDB sends without logging in."),
+    )
+    password = EncryptedTextField(max_length=255, blank=True, verbose_name=_("Password"))
+
+    class Meta:
+        verbose_name = _("Email server")
+        verbose_name_plural = _("Email server")
+        default_permissions = ()
+
+    def __str__(self):
+        return "Email server"
+
+    def clean(self):
+        super().clean()
+        # Django's SMTP backend refuses both.
+        if self.use_tls and self.use_ssl:
+            raise ValidationError({"use_ssl": _("Choose STARTTLS or SSL/TLS, not both.")})

@@ -60,6 +60,7 @@ classes crispy uses on every other form.
             </button>
           </div>
           {% for error in form.password.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          <div class="text-end mt-1"><a class="small" href="{% url 'password_reset' %}">{% translate "Forgot your password?" %}</a></div>
         </div>
 
         <button type="submit" class="btn btn-primary w-100">{% translate "Log in" %}</button>
