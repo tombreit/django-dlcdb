@@ -2,7 +2,6 @@ import os
 import sys
 
 import django
-from django.conf import settings
 
 sys.path.insert(0, os.path.abspath(".."))
 
@@ -131,16 +130,10 @@ html_sidebars = {
 
 # html_favicon = "path/to/favicon.ico"
 
-base_url = settings.DLCDB_BASE_URL
-myst_substitutions = {
-    "base_url": base_url,
-    "licenses_fe_link": f"[Lizenzen]({base_url}/licenses/)",
-    "inventorize_fe_link": f"[Inventarisieren]({base_url}/inventory/)",
-    "devices_fe_link": f"[Geräte]({base_url}/assets/devices/)",
-    "api_base_url": f"[{base_url}/api/v2/]({base_url}/api/v2/)",
-    "api_swagger_url": f"[{base_url}/api/v2/schema/swagger-ui/]({base_url}/api/v2/schema/swagger-ui/)",
-}
-myst_enable_extensions = ["colon_fence", "substitution", "attrs_inline", "html_image"]
+# Links into the instance are root-relative with {.external}, e.g. [Lizenzen](/licenses/){.external}:
+# the instance serves these docs at /docs/, so they reach it without its address. {.external}
+# keeps MyST from looking the path up as a document.
+myst_enable_extensions = ["colon_fence", "attrs_inline", "html_image"]
 myst_heading_anchors = 6
 
 # https://github.com/mgaitan/sphinxcontrib-mermaid#directive-options

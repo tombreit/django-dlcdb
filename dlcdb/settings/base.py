@@ -536,8 +536,6 @@ MORE_WHITENOISE = [
     {"directory": DOCS_DIR, "prefix": "docs/"},
 ]
 
-DLCDB_BASE_URL = env("DLCDB_BASE_URL", default="http://127.0.0.1:8000")
-
 # Overdue-lender notification flags now live on the LendingConfiguration
 # singleton (admin-editable); see dlcdb/lending/models.py.
 

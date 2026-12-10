@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: EUPL-1.2
 
-from django.conf import settings
 from django.contrib.sites.models import Site
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -57,14 +56,14 @@ class Link(AuditBaseModel):
     @property
     def display_url(self):
         """
-        If both url and file are given, only expose the file.
+        If both url and file are given, only expose the file: at https and the
+        Sites domain, as Django builds a link without a request. The slip
+        templates stored in the database read this by name, without a request.
         """
         display_url = self.url
 
         if self.file:
-            scheme = "http" if settings.DEBUG is True else "https"
-            domain = f"{scheme}://{Site.objects.get_current().domain}"
-            display_url = f"{domain}{self.file.url}"
+            display_url = f"https://{Site.objects.get_current().domain}{self.file.url}"
 
         return display_url
 

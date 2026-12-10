@@ -151,29 +151,12 @@ def external_room(db) -> Room:
 
 
 @pytest.fixture
-def test_site(db):
-    """Create a test site for URL testing"""
-    # Keep a reference to the original site
-    original_site = None
-    if Site.objects.exists():
-        try:
-            original_site = Site.objects.get_current()
-        except Site.DoesNotExist:
-            pass
-
-    # Create our test site
-    test_site = Site.objects.create(domain="dlcdb.test", name="DLCDB Test Site")
-
-    # Set the SITE_ID
-    from django.conf import settings
-
-    settings.SITE_ID = test_site.id
-
-    yield test_site
-
-    # Clean up: restore original site if it existed
-    if original_site:
-        settings.SITE_ID = original_site.id
-    else:
-        # Delete our test site to leave a clean state
-        test_site.delete()
+def test_site(db, settings):
+    """
+    A Sites entry of its own as the current one, for URL tests. Through
+    pytest-django's ``settings``, which restores SITE_ID after the test, also
+    when the test overrides other settings; the rollback removes the row.
+    """
+    site = Site.objects.create(domain="dlcdb.test", name="DLCDB Test Site")
+    settings.SITE_ID = site.id
+    return site
