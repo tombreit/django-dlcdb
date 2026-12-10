@@ -2,8 +2,9 @@
 {% load i18n %}
 
 {% comment %}
-Confirmation page of the journal cleanup, like tenants/delete.html: nothing is
-removed until one of the two forms is submitted.
+Confirmation page of the journal cleanup, like tenants/delete.html: the
+repeats are removed when their form is submitted, the old Info entries after
+the preview page (cleanup_old.html).
 {% endcomment %}
 
 {% block title %}{% translate "Clean up journal" %}{% endblock title %}
@@ -72,26 +73,23 @@ removed until one of the two forms is submitted.
       <section class="card card-filled mb-4">
         <div class="card-header d-flex align-items-center gap-2">
           <i class="bi bi-calendar-x text-primary"></i>
-          <h2 class="h6 mb-0">{% translate "Old entries" %}</h2>
+          <h2 class="h6 mb-0">{% translate "Old Info entries" %}</h2>
         </div>
         <div class="card-body">
           <p class="text-muted">
-            {% translate "Remove every journal entry you can see that is older than the chosen age. Entries of tenants you cannot see stay." %}
+            {% translate "Remove the Info entries you can see that are older than the chosen age: runs in which nothing changed, like the HR sync's. Success entries, warnings and errors stay for good, as do entries of tenants you cannot see. The next page shows what would be removed." %}
           </p>
-          <form method="post">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="older">
-            {% for error in form.months.errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+          <form method="get" action="{% url 'journal:cleanup_old' %}">
             {% for option in age_options %}
               <div class="form-check">
-                <input class="form-check-input" type="radio" name="{{ form.months.html_name }}" id="months-{{ option.months }}" value="{{ option.months }}"{% if not option.count %} disabled{% endif %}>
+                <input class="form-check-input" type="radio" name="months" id="months-{{ option.months }}" value="{{ option.months }}" required{% if not option.count %} disabled{% endif %}>
                 <label class="form-check-label" for="months-{{ option.months }}">
                   {% blocktranslate with months=option.months cutoff=option.cutoff|date:"Y-m-d" count counter=option.count %}Older than {{ months }} months (before {{ cutoff }}): {{ counter }} entry{% plural %}Older than {{ months }} months (before {{ cutoff }}): {{ counter }} entries{% endblocktranslate %}
                 </label>
               </div>
             {% endfor %}
             <div class="d-flex flex-wrap gap-2 mt-3">
-              <button class="btn btn-danger" type="submit"><i class="bi bi-trash"></i> {% translate "Remove old entries" %}</button>
+              <button class="btn btn-primary" type="submit"><i class="bi bi-eye"></i> {% translate "Preview" %}</button>
               <a class="btn btn-outline-secondary" href="{{ index_url }}">{% translate "Cancel" %}</a>
             </div>
           </form>

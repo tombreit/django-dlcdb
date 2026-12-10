@@ -79,48 +79,70 @@ def journal_detail(request, pk):
 @htmx_permission_required("journal.delete_journalentry")
 def journal_cleanup(request):
     """
-    Confirm, then remove: repeated HR sync runs and anomalies (keeping the first
-    and the latest of each group), or the entries older than a number of months.
-    Only entries the user can see are removed by age.
+    Confirm, then remove the repeated HR sync runs and anomalies (keeping the
+    first and the latest of each group). The old INFO entries per age lead to
+    a preview first (``journal_cleanup_old``).
     """
+    if request.method == "POST" and request.POST.get("action") == "repeats":
+        count = cleanup.remove_repeats(user=request.user)
+        messages.success(
+            request,
+            ngettext("Removed %(count)d repeated entry.", "Removed %(count)d repeated entries.", count)
+            % {"count": count},
+        )
+        return redirect("journal:index")
+
     visible = JournalEntry.objects.visible_to(request.tenants)
     now = timezone.now()
-    form = RemoveOldEntriesForm(request.POST or None)
-
-    if request.method == "POST":
-        if request.POST.get("action") == "repeats":
-            count = cleanup.remove_repeats(user=request.user)
-            messages.success(
-                request,
-                ngettext("Removed %(count)d repeated entry.", "Removed %(count)d repeated entries.", count)
-                % {"count": count},
-            )
-            return redirect("journal:index")
-        if form.is_valid():
-            cutoff = cleanup.months_before(now, form.cleaned_data["months"])
-            count = cleanup.remove_older_than(visible, cutoff, user=request.user)
-            messages.success(
-                request,
-                ngettext(
-                    "Removed %(count)d entry older than %(date)s.",
-                    "Removed %(count)d entries older than %(date)s.",
-                    count,
-                )
-                % {"count": count, "date": date_format(cutoff, "SHORT_DATE_FORMAT")},
-            )
-            return redirect("journal:index")
-
     groups = cleanup.repeat_groups()
     age_options = []
     for months in AGE_CHOICES:
         cutoff = cleanup.months_before(now, months)
-        age_options.append({"months": months, "cutoff": cutoff, "count": visible.filter(timestamp__lt=cutoff).count()})
+        age_options.append(
+            {"months": months, "cutoff": cutoff, "count": cleanup.old_info_entries(visible, cutoff).count()}
+        )
 
     context = {
         "groups": groups,
         "repeat_count": sum(len(group.removable) for group in groups),
         "age_options": age_options,
-        "form": form,
         "index_url": reverse("journal:index"),
     }
     return TemplateResponse(request, "journal/cleanup.html", context)
+
+
+@htmx_permission_required("journal.delete_journalentry")
+def journal_cleanup_old(request):
+    """
+    The INFO entries the user can see that are older than ``months``: GET
+    previews them per source and event, like Django's delete confirmation;
+    POST removes them.
+    """
+    form = RemoveOldEntriesForm(request.POST or request.GET)
+    if not form.is_valid():
+        return redirect("journal:cleanup")
+    visible = JournalEntry.objects.visible_to(request.tenants)
+    cutoff = cleanup.months_before(timezone.now(), form.cleaned_data["months"])
+
+    if request.method == "POST":
+        count = cleanup.remove_info_older_than(visible, cutoff, user=request.user)
+        messages.success(
+            request,
+            ngettext(
+                "Removed %(count)d Info entry older than %(date)s.",
+                "Removed %(count)d Info entries older than %(date)s.",
+                count,
+            )
+            % {"count": count, "date": date_format(cutoff, "SHORT_DATE_FORMAT")},
+        )
+        return redirect("journal:index")
+
+    groups = cleanup.by_source_and_event(cleanup.old_info_entries(visible, cutoff))
+    context = {
+        "months": form.cleaned_data["months"],
+        "cutoff": cutoff,
+        "groups": groups,
+        "total": sum(group["count"] for group in groups),
+        "cleanup_url": reverse("journal:cleanup"),
+    }
+    return TemplateResponse(request, "journal/cleanup_old.html", context)
