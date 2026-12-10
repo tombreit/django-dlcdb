@@ -6,7 +6,7 @@ sondern ergeben sich aus seiner Kette von *Records* — siehe
 [Konzept](../konzept.md). Dieser Guide zeigt die beiden zentralen
 Arbeitsflächen: die **Geräte-Übersicht** und die **Geräte-Detailseite**.
 
-- Geräteverwaltung: {{ devices_fe_link }} (Hauptmenü *Geräte*)
+- Geräteverwaltung: [Geräte](/assets/devices/){.external} (Hauptmenü *Geräte*)
 
 ## Geräte-Übersicht
 

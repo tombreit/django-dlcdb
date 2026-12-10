@@ -1,6 +1,6 @@
 # Lizenzen
 
-- Lizenzverwaltung: {{ licenses_fe_link }}
+- Lizenzverwaltung: [Lizenzen](/licenses/){.external}
 - Hat eine Lizenz eine Notiz, wird ein Sprechblasenicon angezeigt. Klicken auf das Sprechblasenicon zeigt oder versteckt die Notiz.
 
 ## Screenshots
@@ -51,7 +51,7 @@ Eine Lizenz gilt als ausgeben/genutzt, wenn sie:
 - einer Person zugeordnet ist (hier ist nicht der "Verleih" gemeint, sondern schlicht das Feld *Person* im Lizenz-Formular)
 - einem Device zugeordnet ist
 
-Die Lizenzverwaltung ({{ licenses_fe_link }}) gibt Auskunft über:
+Die Lizenzverwaltung ([Lizenzen](/licenses/){.external}) gibt Auskunft über:
 
 - den Expiry-Status von Lizenzen, inkl. einer 60-tägigen Warnfrist vor Ablauf
 - den *ist ausgegeben/genutzt* Status

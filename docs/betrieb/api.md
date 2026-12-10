@@ -1,7 +1,7 @@
 # API
 
 ```{admonition} Interactive REST API Documentation
-**{{ api_swagger_url }}**
+**[/api/v2/schema/swagger-ui/](/api/v2/schema/swagger-ui/){.external}**
 
 The documentation needs a login; the schema behind it (`/api/v2/schema/`) is also
 available with a token.
@@ -37,7 +37,7 @@ In your queries the token must be present via HTTP header, e.g.:
 
 ## Endpoints
 
-*All endpoints are readonly.* Base URL: {{ api_base_url }}
+*All endpoints are readonly.* Base URL: [/api/v2/](/api/v2/){.external}
 
 The reference below is generated automatically from the API source code at
 build time, so it always matches the deployed API.

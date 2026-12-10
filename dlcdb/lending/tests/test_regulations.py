@@ -77,3 +77,11 @@ def test_the_settings_entry_opens_the_list_without_the_staff_flag(client, make_u
     html = client.get(reverse("settings")).content.decode()
 
     assert f'href="{reverse("lending:regulation:index")}"' in html
+
+
+def test_the_slip_prints_a_file_at_https_and_the_sites_domain(settings, test_site):
+    # Also with DEBUG: links outside a request take https, as Django's do.
+    settings.DEBUG = True
+    regulation = Link(linktext="Loan terms", file="links/terms.pdf")
+
+    assert regulation.display_url == f"https://dlcdb.test{settings.MEDIA_URL}links/terms.pdf"

@@ -26,7 +26,7 @@ Inventur-Ansicht: *Inventarisieren* (Hauptmenü, nur bei aktiver Inventur)
 
 ### Vorgehen
 
-- Inventur-Modus aufrufen: {{ inventorize_fe_link }}
+- Inventur-Modus aufrufen: [Inventarisieren](/inventory/){.external}
 - Raum auswählen
 - Geräteliste abarbeiten
 

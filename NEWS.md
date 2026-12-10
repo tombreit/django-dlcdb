@@ -8,6 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 
 *Latest news top*
 
+* `DLCDB_BASE_URL` is gone, delete it from `.env`: the docs link into the instance that serves them, mails use the web address of *Settings › Organization*
 * *Settings › Organization* sets the web address (Django's *Sites* entry) that links in mails point to, superusers only; a hint warns superusers while it is `example.com`
 * ⚡ The mail server (host, port, STARTTLS or SSL/TLS, login) is set on *Settings › Email* (superusers only, with a test mail), no longer in `.env`: enter the values there after the update, until then mail goes to `localhost:25`. Delete `EMAIL_BACKEND`, `EMAIL_HOST` and `EMAIL_PORT` from `.env`; `DEFAULT_FROM_EMAIL`, `EMAIL_SUBJECT_PREFIX` and `ADMINS` stay there
 * Local accounts reset a forgotten password by mail, from *Forgot your password?* on the login page; LDAP accounts get no mail. The link uses the web address of *Settings › Organization*

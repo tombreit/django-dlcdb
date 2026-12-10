@@ -393,7 +393,9 @@ The sender (`DEFAULT_FROM_EMAIL`), the subject prefix of the error mails
   *Web address* card on *Settings › Organization*: a superuser sets it to the
   instance's host name, and a hint says so while it is `example.com`. After a
   change, restart DLCDB and its task runner: Django keeps the old domain in
-  each running process.
+  each running process. The links start with `https://`, also with
+  `DJANGO_DEBUG=true`; only the reset link takes the scheme of the request
+  that asked for it.
 
 ### Error mails
 
