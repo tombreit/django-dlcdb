@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # Email settings in the app: the SMTP server from `.env` into DLCDB
 
-**Status:** batch 0 (this plan); next: batch 1, the SMTP server on *Settings › Email*. Started 2026-12-10 on the branch `email-settings`. This is a living document.
+**Status:** batch 1 done (the SMTP server on *Settings › Email*); next: batch 2, the test mail. Started 2026-12-10 on the branch `email-settings`. This is a living document.
 
 ## The goal
 
@@ -74,7 +74,7 @@ Batches 1 and 2 ship together. Until the values are entered after the update, ma
 ## Progress
 
 - [x] **0.** This plan, the branch.
-- [ ] **1.** The SMTP server on *Settings › Email*.
+- [x] **1.** The SMTP server on *Settings › Email*.
 - [ ] **2.** The test mail.
 - [ ] **3.** Password reset for local accounts.
 - [ ] **4.** Wrap-up.

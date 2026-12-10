@@ -7,9 +7,12 @@ from crispy_forms.layout import Column, Layout, Row
 from django import forms
 from django.conf import settings
 from django.db.models.fields import BLANK_CHOICE_DASH
+from django.utils.translation import gettext_lazy as _
+
+from dlcdb.theme.forms import add_bootstrap_classes
 
 from .intervals import INTERVAL_DETAILS, NotificationInterval
-from .models import Subscription
+from .models import EmailConfiguration, Subscription
 
 
 class ReportSubscriptionForm(forms.ModelForm):
@@ -57,3 +60,41 @@ class ReportSubscriptionForm(forms.ModelForm):
                 Column("notify_no_updates", css_class="col-md-3 align-self-center"),
             ),
         )
+
+
+class EmailConfigurationForm(forms.ModelForm):
+    """
+    Settings › Email. The password never goes to the browser, as on Settings › LDAP:
+    a stored one shows as dots, an empty field keeps it. A changed host needs it typed
+    again, so the stored password never goes to a server someone just typed in.
+    """
+
+    # The same length whatever the password's: the dots say only that one is stored.
+    PASSWORD_MASK = "•" * 12
+
+    class Meta:
+        model = EmailConfiguration
+        fields = ["host", "port", "use_tls", "use_ssl", "username", "password"]
+        widgets = {
+            # Browsers ignore "off" on password fields and fill in the user's own login.
+            "password": forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # An empty field means "keep", so it starts empty and only a typed
+        # password counts as a change (for the journal entry too).
+        self.initial["password"] = ""
+        if self.instance.password:
+            self.fields["password"].widget.attrs["placeholder"] = self.PASSWORD_MASK
+            self.fields["password"].help_text = _("A password is stored; leave the field as it is to keep it.")
+        add_bootstrap_classes(self)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if not cleaned_data.get("password"):
+            if self.instance.password and "host" in self.changed_data:
+                self.add_error("password", _("The host changed: enter the password again."))
+            else:
+                cleaned_data["password"] = self.instance.password
+        return cleaned_data

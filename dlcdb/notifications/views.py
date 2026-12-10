@@ -2,16 +2,20 @@
 #
 # SPDX-License-Identifier: EUPL-1.2
 
+from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.utils.translation import gettext as _
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
 from dlcdb.core.models import Person
+from dlcdb.theme.settings_page import settings_page
 
-from .forms import ReportSubscriptionForm
+from .forms import EmailConfigurationForm, ReportSubscriptionForm
 from .models import Subscription
 from .reports import create_report_message
 from .tasks import send_message
@@ -101,3 +105,18 @@ def toggle(request, pk):
     else:
         messages.success(request, _("Subscription deactivated."))
     return redirect("notifications:index")
+
+
+# Keeps the password out of error reports.
+@sensitive_post_parameters("password")
+def email_configuration(request):
+    """Settings › Email, for superusers only: see ``EmailConfiguration``."""
+    if not request.user.is_superuser:
+        raise PermissionDenied(_("Only superusers may open the email settings."))
+    return settings_page(
+        request,
+        EmailConfigurationForm,
+        icon="bi-envelope-at",
+        template="notifications/email_configuration.html",
+        context={"admins": settings.ADMINS},
+    )
