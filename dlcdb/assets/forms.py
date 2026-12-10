@@ -161,7 +161,15 @@ class DeviceForm(forms.ModelForm):
             "contract_start_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "contract_expiration_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "contract_termination_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
-            "note": forms.Textarea(attrs={"rows": 3}),
+            # Grows with its text from three lines up: field-sizing ignores rows,
+            # which browsers without it still use. Three lines plus .form-control's
+            # padding and border.
+            "note": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "style": "field-sizing: content; min-height: calc(3lh + .75rem + 2 * var(--bs-border-width))",
+                }
+            ),
             "procurement_note": forms.Textarea(attrs={"rows": 3}),
             # Rendered as a hidden field driven by the live-search person picker
             # (theme/includes/_picker.html); a full <select> of every Person is
