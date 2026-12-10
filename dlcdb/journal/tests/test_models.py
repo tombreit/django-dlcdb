@@ -4,12 +4,14 @@
 
 """
 JournalEntry.objects: the defaults every emitter relies on in log(), and the
-problem counts the dashboard shows.
+problem counts the dashboard shows. The migration that raised stored events.
 """
 
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy
 
@@ -30,7 +32,7 @@ def test_log_fills_snapshots_and_defaults(make_user, plain_device):
     )
 
     entry.refresh_from_db()
-    assert entry.level == JournalEntry.Level.INFO
+    assert entry.level == JournalEntry.Level.SUCCESS
     assert entry.timestamp is not None
     assert entry.username == str(user)
     assert entry.content_object == plain_device
@@ -146,3 +148,39 @@ def test_an_entry_reads_in_local_time(settings):
     )
 
     assert str(entry) == "2026-11-10 00:15 dataexchange.hr_sync: 1 unchanged"
+
+
+def _migrate(targets):
+    executor = MigrationExecutor(connection)
+    executor.loader.build_graph()
+    executor.migrate(targets)
+    executor.loader.build_graph()
+    return executor._create_project_state(with_applied_migrations=True).apps
+
+
+@pytest.mark.django_db(transaction=True)
+def test_migration_raises_stored_events_to_success():
+    Level = JournalEntry.Level
+    old_apps = _migrate([("journal", "0002_journalentry_subject_index")])
+    OldJournalEntry = old_apps.get_model("journal", "JournalEntry")
+
+    def old_entry(source, event, level):
+        return OldJournalEntry.objects.create(source=source, event=event, level=level, summary=event).pk
+
+    user_created = old_entry("accounts.users", "created", Level.INFO)
+    copied_import = old_entry("dataexchange.import", "imported", Level.INFO)
+    unchanged_run = old_entry("dataexchange.hr_sync", "synced", Level.INFO)
+    failed_import = old_entry("dataexchange.import", "failed", Level.ERROR)
+
+    new_apps = _migrate([("journal", "0003_events_at_success")])
+
+    levels = dict(new_apps.get_model("journal", "JournalEntry").objects.values_list("pk", "level"))
+    assert levels == {
+        user_created: Level.SUCCESS,
+        copied_import: Level.SUCCESS,
+        unchanged_run: Level.INFO,
+        failed_import: Level.ERROR,
+    }
+
+    # Leave the schema at head so the test DB stays consistent for other tests.
+    _migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
