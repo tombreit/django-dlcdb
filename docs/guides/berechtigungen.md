@@ -10,7 +10,7 @@ Die Einrichtung Schritt für Schritt beschreibt [Erste Schritte](erste_schritte.
 
 ## Benutzer und Personen
 
-*Benutzer* melden sich an der DLCDB an, mit E-Mail-Adresse oder Benutzername, und arbeiten mit ihr: *Einstellungen › Benutzer*. Die DLCDB verschickt dabei keine Mail; ein Anfangspasswort gibt, wer das Konto anlegt, selbst weiter. Mit [LDAP](#ldap) entstehen Konten auch beim ersten Login.
+*Benutzer* melden sich an der DLCDB an, mit E-Mail-Adresse oder Benutzername, und arbeiten mit ihr: *Einstellungen › Benutzer*. Die DLCDB verschickt dabei keine Mail; ein Anfangspasswort gibt, wer das Konto anlegt, selbst weiter. Ein vergessenes Passwort setzt ein lokales Konto über *Passwort vergessen?* auf der Anmeldeseite per Mail neu; ein LDAP-Konto ändert es im Verzeichnis. Mit [LDAP](#ldap) entstehen Konten auch beim ersten Login.
 
 *Personen* sind „Kunden“ der DLCDB, z.B. Menschen, denen ein Gerät ausgeliehen wird. Sie werden unter *Datenhaltung › Personen* gepflegt und haben nichts mit Benutzerkonten oder Berechtigungen zu tun.
 

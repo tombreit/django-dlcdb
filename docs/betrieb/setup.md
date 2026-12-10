@@ -253,7 +253,8 @@ npm run build
 # edit .env, for development set DJANGO_DEBUG=true
 ```
 
-LDAP is set up in DLCDB itself, not in `.env`: see [LDAP](#ldap).
+LDAP and the mail server are set up in DLCDB itself, not in `.env`: see [LDAP](#ldap)
+and [Mail server](#mail-server).
 
 **Run this project**
 
@@ -372,21 +373,38 @@ lock never expires. So the task runner clears all locks when it starts
 skip its task for good. This is also why only one task runner may run per
 instance.
 
+### Mail server
+
+A superuser sets the SMTP server on *Settings › Email*: host, port, STARTTLS or
+SSL/TLS, and a username and password if the server wants a login. A change
+applies to the next mail, without a restart. *Send a test mail to me* sends
+Django's test mail through the saved server to the superuser's address. Until
+the page is saved, mail goes to `localhost:25`, Django's default. With
+`DJANGO_DEBUG=true`, mails are only printed to the console, whatever the page
+says.
+
+The sender (`DEFAULT_FROM_EMAIL`), the subject prefix of the error mails
+(`EMAIL_SUBJECT_PREFIX`) and `ADMINS` stay in `.env`.
+
+* A copy of the production database carries the mail server: on a test
+  instance without `DJANGO_DEBUG=true`, change the host, or it mails real
+  people.
+* Links in mails, the password reset link among them, use the domain of the
+  *Sites* entry in the Django admin: set it to the instance's host name.
+
 ### Error mails
 
-With `DJANGO_DEBUG=false`, Django mails unhandled errors to the `ADMINS` in
-`.env`: comma-separated, each an address or `Name <address>`, no commas in
-names. Without email settings, mails are only printed to the console. Sending
-needs `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` together with
-`EMAIL_HOST` (and `EMAIL_PORT`); the other backends reject a host. These `.env`
-variables fill `MAILERS["default"]`.
+With `DJANGO_DEBUG=false`, Django mails unhandled errors through the
+[mail server](#mail-server) to the `ADMINS` in `.env`: comma-separated, each an
+address or `Name <address>`, no commas in names. *Settings › Email* lists them.
 
 * `./manage.py sendtestemail --admins` checks the mail server and the addresses.
 * `/_500/`, opened as a superuser, raises a test error and checks the whole way
   from the error to the mail.
 
-While the mail server is unreachable, the error mail fails, and with it the
-request that logged the error (500): Django's default since 6.1.
+While the mail server, or the database that holds its settings, is unreachable,
+the error mail fails, and with it the request that logged the error (500):
+Django's default since 6.1.
 
 ### LDAP
 
@@ -416,13 +434,14 @@ first login through LDAP removes that password again.
 
 ### Secret key
 
-`SECRET_KEY` in `.env` also encrypts the secrets DLCDB stores: the HR API token
-and the LDAP bind password. To change the key, put the old one into
-`SECRET_KEY_FALLBACKS` (comma-separated, if several) and keep it there until
-*Settings › HR API sync configuration* and *Settings › LDAP* have each been
-saved once, which encrypts the secrets with the new key. Without the old key,
-and in a database copied to an instance with another key, both secrets count as
-not set (the journal warns): the HR sync and the LDAP logins fail until they are
+`SECRET_KEY` in `.env` also encrypts the secrets DLCDB stores: the HR API token,
+the LDAP bind password and the mail server's password. To change the key, put
+the old one into `SECRET_KEY_FALLBACKS` (comma-separated, if several) and keep
+it there until *Settings › HR API sync configuration*, *Settings › LDAP* and
+*Settings › Email* have each been saved once, which encrypts the secrets with
+the new key. Without the old key, and in a database copied to an instance with
+another key, the secrets count as not set (the journal warns): the HR sync, the
+LDAP logins and mail through a server that wants a login fail until they are
 entered again.
 
 ### SQLite
