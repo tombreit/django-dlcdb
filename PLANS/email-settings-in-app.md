@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # Email settings in the app: the SMTP server from `.env` into DLCDB
 
-**Status:** batch 2 done (the test mail); next: batch 3, password reset for local accounts. Started 2026-12-10 on the branch `email-settings`. This is a living document.
+**Status:** batch 3 done (password reset for local accounts); next: batch 4, wrap-up. Started 2026-12-10 on the branch `email-settings`. This is a living document.
 
 ## The goal
 
@@ -76,7 +76,10 @@ Batches 1 and 2 ship together. Until the values are entered after the update, ma
 - [x] **0.** This plan, the branch.
 - [x] **1.** The SMTP server on *Settings › Email*.
 - [x] **2.** The test mail.
-- [ ] **3.** Password reset for local accounts.
+- [x] **3.** Password reset for local accounts.
 - [ ] **4.** Wrap-up.
 
 ## Findings on the way
+
+- **Batch 3:** the reset link takes Django's Site domain, which only the Django admin edits (*Sites*) and which no doc mentions: a fresh instance links to `example.com`. The other mail links (reports, devices) share it. `DLCDB_BASE_URL` in `.env` is read but used nowhere. Follow-up: one source for the instance's address.
+- **Batch 3:** the pages reuse Django's own sentences, so they come translated; new are only "Forgot your password?" and the LDAP sentence on the done page.
