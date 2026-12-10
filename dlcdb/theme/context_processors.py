@@ -10,6 +10,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.models import Group
+from django.contrib.sites.shortcuts import get_current_site
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models import Count, Min, Q
 from django.db.models.functions import Lower
@@ -467,6 +468,17 @@ def hints(request):
                     level=messages.WARNING,
                     msg=_("No IT department contact email configured under Settings › Organization!"),
                     cta_link=reverse("organization:branding"),
+                    cta_text=_("Configure it?"),
+                )
+            )
+
+        # Django's default Sites entry; only superusers set it (BrandingForm).
+        if user.is_superuser and get_current_site(request).domain == "example.com":
+            sticky_messages.append(
+                StickyMessage(
+                    level=messages.WARNING,
+                    msg=_("No domain configured under Settings › Organization: links in mails point to example.com!"),
+                    cta_link=f"{reverse('organization:branding')}#web-address",
                     cta_text=_("Configure it?"),
                 )
             )

@@ -29,8 +29,14 @@ def favicon(request: HttpRequest) -> FileResponse:
 
 @htmx_permission_required("organization.view_branding")
 def branding(request):
-    """Settings › Organization: the organisation's names, address, IT contact, logos and room plan."""
-    return settings_page(request, BrandingForm, icon="bi-building", template="organization/branding.html")
+    """Settings › Organization: the organisation's names, address, IT contact, logos, room plan and web address."""
+    return settings_page(
+        request,
+        BrandingForm,
+        icon="bi-building",
+        template="organization/branding.html",
+        form_kwargs={"can_change_site": request.user.is_superuser},
+    )
 
 
 class NameViewSet(ModelViewSet):

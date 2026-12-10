@@ -5,6 +5,7 @@
 """Settings › Branding. The shared settings page is tested in licenses/tests/test_configuration.py."""
 
 import pytest
+from django.contrib.sites.models import Site
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
@@ -61,3 +62,39 @@ def test_a_logo_that_is_no_svg_is_refused(editor):
     assert response.status_code == 200
     assert response.context["form"].errors["organization_logo_black"]
     assert not Branding.load().organization_logo_black
+
+
+@pytest.fixture
+def site():
+    """The Sites entry. Django caches it per process, and the test's rollback leaves that cache alone."""
+    Site.objects.clear_cache()
+    yield Site.objects.get_current()
+    Site.objects.clear_cache()
+
+
+def test_a_superuser_sets_the_web_address(admin_client, site):
+    response = admin_client.post(URL, _post_data(site_domain="dlcdb.example.org", site_name="DLCDB"))
+
+    assert response.status_code == 302
+    site.refresh_from_db()
+    assert (site.domain, site.name) == ("dlcdb.example.org", "DLCDB")
+    assert Site.objects.get_current().domain == "dlcdb.example.org"
+
+
+def test_only_superusers_set_the_web_address(editor, site):
+    assert editor.get(URL).context["form"].fields["site_domain"].disabled
+
+    response = editor.post(URL, _post_data(site_domain="attacker.example.org", site_name="DLCDB"))
+
+    assert response.status_code == 302
+    site.refresh_from_db()
+    assert (site.domain, site.name) == ("example.com", "example.com")
+
+
+def test_the_domain_is_a_host_name_only(admin_client, site):
+    response = admin_client.post(URL, _post_data(site_domain="https://dlcdb.example.org", site_name="DLCDB"))
+
+    assert response.status_code == 200
+    assert response.context["form"].errors["site_domain"]
+    site.refresh_from_db()
+    assert site.domain == "example.com"

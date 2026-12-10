@@ -390,7 +390,10 @@ The sender (`DEFAULT_FROM_EMAIL`), the subject prefix of the error mails
   instance without `DJANGO_DEBUG=true`, change the host, or it mails real
   people.
 * Links in mails, the password reset link among them, use the domain of the
-  *Sites* entry in the Django admin: set it to the instance's host name.
+  *Web address* card on *Settings › Organization*: a superuser sets it to the
+  instance's host name, and a hint says so while it is `example.com`. After a
+  change, restart DLCDB and its task runner: Django keeps the old domain in
+  each running process.
 
 ### Error mails
 

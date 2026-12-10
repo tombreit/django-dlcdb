@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 from django import forms
+from django.conf import settings
+from django.contrib.sites.models import Site
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from dlcdb.core.models import OrganizationalPosition, OrganizationalUnit
@@ -16,6 +19,16 @@ SVG_ONLY = forms.ClearableFileInput(attrs={"accept": ".svg"})
 
 
 class BrandingForm(forms.ModelForm):
+    # Django's Sites entry (SITE_ID), saved with the organization: links in mails
+    # take its domain, the password reset mail also its name.
+    site_domain = Site._meta.get_field("domain").formfield(
+        help_text=_(
+            "The host name links in mails point to, password reset links included, without https://: "
+            "e.g. dlcdb.example.org. Only superusers change it. After a change, restart DLCDB and its task runner."
+        )
+    )
+    site_name = Site._meta.get_field("name").formfield(help_text=_("Names this instance in the password reset mail."))
+
     class Meta:
         model = Branding
         fields = [
@@ -39,9 +52,31 @@ class BrandingForm(forms.ModelForm):
     class Media:
         js = ["organization/js/contents.js"]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, can_change_site=False, **kwargs):
         super().__init__(*args, **kwargs)
+        # From the database, not Django's cached copy: the page edits what is stored.
+        self.site = Site.objects.get(pk=settings.SITE_ID)
+        self.initial["site_domain"] = self.site.domain
+        self.initial["site_name"] = self.site.name
+        # Whoever sets the domain directs the password reset links. A disabled
+        # field ignores what is posted.
+        if not can_change_site:
+            self.fields["site_domain"].disabled = self.fields["site_name"].disabled = True
         add_bootstrap_classes(self)
+
+    def clean_site_domain(self):
+        domain = self.cleaned_data["site_domain"]
+        # Links put https:// before the domain and their path after it.
+        if "/" in domain:
+            raise ValidationError(_("Only the host name: no https:// and no path."))
+        return domain
+
+    def save(self, commit=True):
+        if {"site_domain", "site_name"} & set(self.changed_data):
+            self.site.domain = self.cleaned_data["site_domain"]
+            self.site.name = self.cleaned_data["site_name"]
+            self.site.save()
+        return super().save(commit)
 
 
 class NameForm(forms.ModelForm):
