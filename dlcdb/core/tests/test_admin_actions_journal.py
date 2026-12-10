@@ -152,15 +152,16 @@ def test_copy_migration_journals_the_custom_admin_actions():
     new_apps = _migrate([("core", "0078_copy_admin_actions_to_journal")])
     NewJournalEntry = new_apps.get_model("journal", "JournalEntry")
 
-    entries = {(entry.event, entry.object_id): entry for entry in NewJournalEntry.objects.all()}
+    # By source too: the device's pk may be 9, the deactivated user's id.
+    entries = {(entry.source, entry.event, entry.object_id): entry for entry in NewJournalEntry.objects.all()}
     assert len(entries) == 4
     by_action = {
-        action.pk: entries[(event, int(action.object_id))]
-        for action, event in [
-            (note, "device_note_changed"),
-            (deactivated, "deactivated"),
-            (activated, "activated"),
-            (user_off, "deactivated"),
+        action.pk: entries[(source, event, int(action.object_id))]
+        for action, source, event in [
+            (note, "core.admin", "device_note_changed"),
+            (deactivated, "core.admin", "deactivated"),
+            (activated, "core.admin", "activated"),
+            (user_off, "accounts.admin", "deactivated"),
         ]
     }
     assert (by_action[note.pk].event, by_action[note.pk].body) == ("device_note_changed", note.change_message)
@@ -171,10 +172,7 @@ def test_copy_migration_journals_the_custom_admin_actions():
     )
     assert by_action[activated.pk].summary == "Activated room: R-7"
     assert by_action[activated.pk].tenant_id is None
-    assert (by_action[user_off.pk].source, by_action[user_off.pk].summary) == (
-        "accounts.admin",
-        "Deactivated user: gone@example.com",
-    )
+    assert by_action[user_off.pk].summary == "Deactivated user: gone@example.com"
     assert all(entry.username == "actor@example.com" for entry in entries.values())
     assert by_action[note.pk].timestamp == note.action_time
 
